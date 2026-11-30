@@ -35,6 +35,22 @@ export const useCancelBooking = () => {
   });
 };
 
+export const useUpdateTrip = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: PublishTripInput }) => carpoolService.updateTrip(id, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['carpool'] }),
+  });
+};
+
+export const useCancelTrip = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => carpoolService.cancelTrip(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['carpool'] }),
+  });
+};
+
 export const usePublishTrip = () => {
   const qc = useQueryClient();
   return useMutation({

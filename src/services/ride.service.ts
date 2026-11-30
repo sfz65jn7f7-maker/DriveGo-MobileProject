@@ -52,9 +52,22 @@ export const rideService = {
     update(rideId, { status });
   },
 
-  async cancelRide(rideId: string): Promise<void> {
+  /** `reason` : clé du motif choisi ; `fee` : frais d'annulation tardive (débités du portefeuille). */
+  async cancelRide(rideId: string, reason?: string, fee = 0): Promise<void> {
     await delay(300);
-    update(rideId, { status: 'cancelled' });
+    update(rideId, { status: 'cancelled', cancelReason: reason, cancelFee: fee || undefined });
+  },
+
+  /** Signalement d'un problème pendant la course (mock : enregistré sur la course). */
+  async reportProblem(rideId: string, reason: string): Promise<void> {
+    await delay(400);
+    update(rideId, { reportedProblem: reason });
+  },
+
+  /** Arrêt de la course avant la destination (à la demande du passager). */
+  async stopEarly(rideId: string, reason: string | null): Promise<void> {
+    await delay(400);
+    update(rideId, { status: 'completed', stoppedEarly: true, reportedProblem: reason ?? undefined });
   },
 
   async rateRide(rideId: string, rating: number, _comment?: string): Promise<void> {

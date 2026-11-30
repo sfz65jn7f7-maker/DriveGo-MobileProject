@@ -7,6 +7,9 @@ let trips: CarpoolTrip[] = [...MOCK_TRIPS];
 let bookings: CarpoolBooking[] = [{ id: 'b1', trip: MOCK_TRIPS[0], seats: 1, status: 'confirmed' }];
 let published: CarpoolTrip[] = [];
 
+const bookedSeatsFor = (tripId: string) =>
+  bookings.filter((b) => b.trip.id === tripId && b.status === 'confirmed').reduce((n, b) => n + b.seats, 0);
+
 const sameDay = (iso: string, day: string) => iso.slice(0, 10) === day.slice(0, 10);
 
 export const carpoolService = {
@@ -17,6 +20,7 @@ export const carpoolService = {
     return trips
       .filter(
         (t) =>
+          t.status !== 'cancelled' &&
           (!from || t.from.toLowerCase().includes(from)) &&
           (!to || t.to.toLowerCase().includes(to)) &&
           (!params.date || sameDay(t.departureAt, params.date)) &&
@@ -78,7 +82,40 @@ export const carpoolService = {
 
   async getMyPublishedTrips(): Promise<CarpoolTrip[]> {
     await delay();
-    return published.map((p) => trips.find((t) => t.id === p.id) ?? p);
+    return published.map((p) => {
+      const trip = trips.find((t) => t.id === p.id) ?? p;
+      return { ...trip, bookedSeats: bookedSeatsFor(trip.id) };
+    });
+  },
+
+  /** Modification possible seulement tant que personne n'a réservé. */
+  async updateTrip(id: string, input: PublishTripInput): Promise<CarpoolTrip> {
+    await delay(600);
+    if (bookedSeatsFor(id) > 0) throw new Error('alreadyBooked');
+    const current = trips.find((t) => t.id === id);
+    if (!current) throw new Error('notFound');
+    const updated: CarpoolTrip = {
+      ...current,
+      from: input.from,
+      to: input.to,
+      departureAt: input.departureAt,
+      seatsAvailable: input.seats,
+      pricePerSeat: input.pricePerSeat,
+      rules: input.rules,
+    };
+    trips = trips.map((t) => (t.id === id ? updated : t));
+    published = published.map((t) => (t.id === id ? updated : t));
+    return updated;
+  },
+
+  /** Annule le trajet et les réservations associées. Renvoie le nombre de passagers prévenus. */
+  async cancelTrip(id: string): Promise<number> {
+    await delay(600);
+    const affected = bookings.filter((b) => b.trip.id === id && b.status === 'confirmed').length;
+    trips = trips.map((t) => (t.id === id ? { ...t, status: 'cancelled' } : t));
+    published = published.map((t) => (t.id === id ? { ...t, status: 'cancelled' } : t));
+    bookings = bookings.map((b) => (b.trip.id === id ? { ...b, status: 'cancelled' } : b));
+    return affected;
   },
 
   /** Conservé pour compatibilité avec l'ancien hook. */

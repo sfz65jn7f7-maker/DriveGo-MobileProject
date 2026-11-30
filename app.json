@@ -12,13 +12,16 @@
       "bundleIdentifier": "com.drivego.app",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Drive Go! utilise votre position pour trouver des chauffeurs et suivre votre trajet."
-      }
+      },
+      "icon": "./assets/drivego.icon"
     },
     "android": {
       "package": "com.drivego.app",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/branding/adaptive-icon.png",
-        "backgroundColor": "#FFFFFF"
+        "foregroundImage": "./assets/branding/android-icon-foreground.png",
+        "backgroundImage": "./assets/branding/android-icon-background.png",
+        "monochromeImage": "./assets/branding/android-icon-monochrome.png",
+        "backgroundColor": "#1B6098"
       },
       "permissions": [
         "ACCESS_COARSE_LOCATION",

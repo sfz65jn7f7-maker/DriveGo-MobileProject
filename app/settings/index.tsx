@@ -21,7 +21,7 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const role = useAuthStore((s) => s.activeRole);
-  const { status } = useLocation({ autoFetch: false });
+  const { status } = useLocation();
   const { confirmLogout, confirmDelete } = useLogout();
 
   const themeMode = useSettingsStore((s) => s.themeMode);

@@ -22,7 +22,9 @@
     "goHome": "Back to home",
     "notFoundTitle": "Page not found",
     "notFoundMessage": "This page doesn't exist or has been moved.",
-    "clear": "Clear"
+    "clear": "Clear",
+    "edit": "Edit",
+    "close": "Close"
   },
   "tabs": {
     "home": "Home",
@@ -117,7 +119,14 @@
     "enableLocation": "Enable location",
     "openSettings": "Open settings",
     "activeRide": "Ride in progress",
-    "activeRideHint": "Tap to go back to tracking"
+    "activeRideHint": "Tap to go back to tracking",
+    "rideFinished": "Ride completed",
+    "rideFinishedHint": "Tap to rate your driver",
+    "stage": {
+      "offers": "Looking for drivers…",
+      "tracking": "Your driver is on the way",
+      "in-progress": "Tap to follow your trip"
+    }
   },
   "driver": {
     "online": "Online",
@@ -128,7 +137,9 @@
     "offlineHint": "Go online to receive requests.",
     "resumeRide": "Resume current ride",
     "seeRequests": "See {{count}} requests",
-    "seeRequests_one": "See the request"
+    "seeRequests_one": "See the request",
+    "resume": "Resume",
+    "finishCurrentFirst": "Finish your current ride first"
   },
   "carpoolTab": {
     "search": "Find a trip",
@@ -238,7 +249,8 @@
     "editProfile": "Edit profile",
     "earnings": "Earnings",
     "requests": "Requests",
-    "documents": "Documents & vehicle"
+    "documents": "Documents & vehicle",
+    "editTrip": "Edit trip"
   },
   "rideStatus": {
     "searching": "Searching",
@@ -311,7 +323,17 @@
     "recent": "Recent",
     "searchHint": "Type at least 2 letters: an address, a neighbourhood, a city (e.g. “Oujda”, “Rabat-Agdal station”).",
     "enable": "Enable",
-    "choosePickup": "Destination: {{place}}. Where are you leaving from?"
+    "choosePickup": "Destination: {{place}}. Where are you leaving from?",
+    "minimize": "Minimize (ride continues)",
+    "lateCancelWarning": "Your driver is already at the pickup point: a {{fee}} fee will be charged.",
+    "cancelledWithFee": "Ride cancelled. Cancellation fee: {{fee}}.",
+    "sendReport": "Send report",
+    "reportSentTitle": "Report sent",
+    "reportSentMessage": "Our team will contact you shortly. If you are in danger, use the SOS button.",
+    "stopHere": "Stop the ride here",
+    "stopHereTitle": "Stop the ride here?",
+    "stopHereMessage": "The driver will drop you off as soon as possible. The price may be adjusted to the distance travelled.",
+    "editRoute": "Edit"
   },
   "activity": {
     "rides": "Rides",
@@ -348,7 +370,15 @@
     "navigate": "Open navigation",
     "collectCash": "Collect {{price}} from the passenger.",
     "finish": "Finish",
-    "cancelMessage": "The passenger will be notified of the cancellation."
+    "cancelMessage": "The passenger will be notified of the cancellation.",
+    "waiting": "Waiting: {{time}}",
+    "noShow": "Passenger no-show",
+    "noShowIn": "Passenger no-show ({{time}})",
+    "noShowTitle": "Passenger didn’t show up?",
+    "noShowMessage": "{{name}} didn’t come. The ride will be cancelled and a {{fee}} waiting fee charged.",
+    "noShowConfirm": "Confirm no-show",
+    "cancelledTitle": "Ride cancelled",
+    "cancelledMessage": "The passenger has been notified."
   },
   "carpool": {
     "from": "From",
@@ -415,7 +445,19 @@
       "price": "Between 10 and 1000 MAD",
       "sameCity": "From and to must be different",
       "past": "This time has already passed"
-    }
+    },
+    "booked": "{{count}} seats booked",
+    "booked_one": "1 seat booked",
+    "booked_zero": "No bookings",
+    "tripCancelled": "Trip cancelled",
+    "cancelTrip": "Cancel trip",
+    "cancelTripMessage": "Passengers will no longer see this trip.",
+    "cancelTripBooked": "{{count}} seats are booked: passengers will be notified and refunded.",
+    "cancelTripBooked_one": "1 seat is booked: the passenger will be notified and refunded.",
+    "passengersNotified": "{{count}} passengers notified.",
+    "passengersNotified_one": "1 passenger notified.",
+    "updatedTitle": "Trip updated",
+    "alreadyBooked": "Someone already booked: the trip can no longer be edited."
   },
   "wallet": {
     "balance": "Available balance",
@@ -570,6 +612,34 @@
     "newRequestBody": "{{name}} offers {{price}} from {{place}}.",
     "test": "Test an alert",
     "testBody": "This is a test: sound, vibration and notification work.",
-    "testHint": "If you hear nothing, check the volume, silent mode and notification permission."
+    "testHint": "If you hear nothing, check the volume, silent mode and notification permission.",
+    "endTitle": "You have arrived 🎉",
+    "endBody": "Welcome to {{place}}. Don’t forget to rate your driver."
+  },
+  "reasons": {
+    "choose": "Choose a reason",
+    "other": "Other reason",
+    "passenger": {
+      "waitTooLong": "Waiting too long",
+      "changedMind": "I changed my mind",
+      "wrongAddress": "Wrong pickup address",
+      "driverAskedCancel": "The driver asked me to cancel",
+      "driverNotMoving": "The driver isn’t moving",
+      "changedPrice": "Price changed"
+    },
+    "driver": {
+      "passengerUnreachable": "Passenger unreachable",
+      "wrongAddress": "Incorrect pickup address",
+      "vehicleIssue": "Vehicle problem",
+      "tooFar": "Pickup too far",
+      "safety": "I don’t feel safe"
+    },
+    "problem": {
+      "unsafeDriving": "Unsafe driving",
+      "wrongRoute": "Wrong route",
+      "vehicleIssue": "Vehicle problem",
+      "behaviour": "Inappropriate behaviour",
+      "priceDispute": "Price disagreement"
+    }
   }
 }

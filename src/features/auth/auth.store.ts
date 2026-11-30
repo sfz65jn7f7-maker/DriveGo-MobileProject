@@ -1,5 +1,9 @@
 import { create } from 'zustand';
 import { secureStorage } from '@/services/storage';
+import { queryClient } from '@/services/queryClient';
+import { useRideStore } from '@/store/ride.store';
+import { usePlacesStore } from '@/store/places.store';
+import { useDriverStore } from '@/features/driver/driver.store';
 import type { Role, User } from '@/types';
 
 const TOKEN_KEY = 'drivego.token';
@@ -55,6 +59,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: async () => {
     await secureStorage.remove(TOKEN_KEY);
     await secureStorage.remove(USER_KEY);
+    // Données liées au compte : le prochain utilisateur ne doit voir ni la course, ni les lieux, ni le cache
+    useRideStore.getState().reset();
+    usePlacesStore.getState().clearRecent();
+    useDriverStore.getState().reset();
+    queryClient.clear();
     set({ user: null, token: null, activeRole: null });
   },
 

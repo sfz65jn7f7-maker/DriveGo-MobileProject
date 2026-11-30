@@ -22,7 +22,9 @@
     "goHome": "العودة إلى الرئيسية",
     "notFoundTitle": "الصفحة غير موجودة",
     "notFoundMessage": "هذه الصفحة غير موجودة أو تم نقلها.",
-    "clear": "مسح"
+    "clear": "مسح",
+    "edit": "تعديل",
+    "close": "إغلاق"
   },
   "tabs": {
     "home": "الرئيسية",
@@ -117,7 +119,14 @@
     "enableLocation": "تفعيل الموقع",
     "openSettings": "فتح الإعدادات",
     "activeRide": "رحلة جارية",
-    "activeRideHint": "اضغط للعودة إلى التتبع"
+    "activeRideHint": "اضغط للعودة إلى التتبع",
+    "rideFinished": "انتهت الرحلة",
+    "rideFinishedHint": "اضغط لتقييم السائق",
+    "stage": {
+      "offers": "جارٍ البحث عن سائقين…",
+      "tracking": "السائق في الطريق إليك",
+      "in-progress": "اضغط لمتابعة رحلتك"
+    }
   },
   "driver": {
     "online": "متصل",
@@ -127,7 +136,9 @@
     "onlineHint": "تستقبل الطلبات القريبة منك.",
     "offlineHint": "اتصل لتستقبل الطلبات.",
     "resumeRide": "استئناف الرحلة الجارية",
-    "seeRequests": "عرض الطلبات ({{count}})"
+    "seeRequests": "عرض الطلبات ({{count}})",
+    "resume": "استئناف",
+    "finishCurrentFirst": "أنهِ الرحلة الجارية أولًا"
   },
   "carpoolTab": {
     "search": "ابحث عن رحلة",
@@ -237,7 +248,8 @@
     "editProfile": "تعديل الملف",
     "earnings": "الأرباح",
     "requests": "الطلبات",
-    "documents": "الوثائق والمركبة"
+    "documents": "الوثائق والمركبة",
+    "editTrip": "تعديل الرحلة"
   },
   "rideStatus": {
     "searching": "جارٍ البحث",
@@ -309,7 +321,17 @@
     "recent": "الأخيرة",
     "searchHint": "اكتب حرفين على الأقل: عنوان أو حي أو مدينة (مثال «وجدة»).",
     "enable": "تفعيل",
-    "choosePickup": "الوجهة: {{place}}. من أين تنطلق؟"
+    "choosePickup": "الوجهة: {{place}}. من أين تنطلق؟",
+    "minimize": "تصغير (الرحلة مستمرة)",
+    "lateCancelWarning": "السائق موجود عند نقطة الانطلاق: ستُفرض رسوم قدرها {{fee}}.",
+    "cancelledWithFee": "أُلغيت الرحلة. رسوم الإلغاء: {{fee}}.",
+    "sendReport": "إرسال البلاغ",
+    "reportSentTitle": "تم إرسال البلاغ",
+    "reportSentMessage": "سيتواصل معك فريقنا قريبًا. في حالة الخطر استعمل زر الطوارئ.",
+    "stopHere": "إنهاء الرحلة هنا",
+    "stopHereTitle": "إنهاء الرحلة هنا؟",
+    "stopHereMessage": "سينزلك السائق في أقرب وقت ممكن. قد يُعدَّل السعر حسب المسافة المقطوعة.",
+    "editRoute": "تعديل"
   },
   "activity": {
     "rides": "الرحلات",
@@ -346,7 +368,15 @@
     "navigate": "فتح الملاحة",
     "collectCash": "استلم {{price}} من الراكب.",
     "finish": "إنهاء",
-    "cancelMessage": "سيتم إشعار الراكب بالإلغاء."
+    "cancelMessage": "سيتم إشعار الراكب بالإلغاء.",
+    "waiting": "الانتظار: {{time}}",
+    "noShow": "الراكب غائب",
+    "noShowIn": "الراكب غائب ({{time}})",
+    "noShowTitle": "الراكب لم يحضر؟",
+    "noShowMessage": "لم يحضر {{name}}. ستُلغى الرحلة وتُفرض عليه رسوم انتظار قدرها {{fee}}.",
+    "noShowConfirm": "تأكيد الغياب",
+    "cancelledTitle": "أُلغيت الرحلة",
+    "cancelledMessage": "تم إشعار الراكب."
   },
   "carpool": {
     "from": "الانطلاق",
@@ -408,7 +438,16 @@
       "price": "بين 10 و1000 درهم",
       "sameCity": "يجب أن يختلف الانطلاق عن الوصول",
       "past": "هذا الوقت قد مضى"
-    }
+    },
+    "booked": "المقاعد المحجوزة: {{count}}",
+    "booked_zero": "لا توجد حجوزات",
+    "tripCancelled": "الرحلة ملغاة",
+    "cancelTrip": "إلغاء الرحلة",
+    "cancelTripMessage": "لن تظهر هذه الرحلة للركاب بعد الآن.",
+    "cancelTripBooked": "المقاعد المحجوزة: {{count}}. سيتم إشعار الركاب واسترداد المبالغ.",
+    "passengersNotified": "تم إشعار الركاب: {{count}}.",
+    "updatedTitle": "تم تعديل الرحلة",
+    "alreadyBooked": "قام أحدهم بالحجز: لم يعد بالإمكان تعديل الرحلة."
   },
   "wallet": {
     "balance": "الرصيد المتاح",
@@ -562,6 +601,34 @@
     "newRequestBody": "{{name}} يقترح {{price}} من {{place}}.",
     "test": "تجربة تنبيه",
     "testBody": "هذا اختبار: الصوت والاهتزاز والإشعار تعمل.",
-    "testHint": "إذا لم تسمع شيئًا، تحقق من مستوى الصوت والوضع الصامت وإذن الإشعارات."
+    "testHint": "إذا لم تسمع شيئًا، تحقق من مستوى الصوت والوضع الصامت وإذن الإشعارات.",
+    "endTitle": "لقد وصلت 🎉",
+    "endBody": "مرحبًا بك في {{place}}. لا تنس تقييم السائق."
+  },
+  "reasons": {
+    "choose": "اختر سببًا",
+    "other": "سبب آخر",
+    "passenger": {
+      "waitTooLong": "الانتظار طويل جدًا",
+      "changedMind": "غيّرت رأيي",
+      "wrongAddress": "عنوان انطلاق خاطئ",
+      "driverAskedCancel": "طلب مني السائق الإلغاء",
+      "driverNotMoving": "السائق لا يتحرك",
+      "changedPrice": "تغيير السعر"
+    },
+    "driver": {
+      "passengerUnreachable": "تعذّر الاتصال بالراكب",
+      "wrongAddress": "عنوان الانطلاق غير صحيح",
+      "vehicleIssue": "عطل في السيارة",
+      "tooFar": "نقطة الانطلاق بعيدة جدًا",
+      "safety": "لا أشعر بالأمان"
+    },
+    "problem": {
+      "unsafeDriving": "سياقة خطيرة",
+      "wrongRoute": "مسار خاطئ",
+      "vehicleIssue": "عطل في السيارة",
+      "behaviour": "سلوك غير لائق",
+      "priceDispute": "خلاف حول السعر"
+    }
   }
 }

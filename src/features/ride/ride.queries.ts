@@ -59,7 +59,8 @@ export const useAcceptOffer = () => {
 export const useCancelRide = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (rideId: string) => rideService.cancelRide(rideId),
+    mutationFn: ({ rideId, reason, fee }: { rideId: string; reason?: string; fee?: number }) =>
+      rideService.cancelRide(rideId, reason, fee),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['rides'] }),
   });
 };

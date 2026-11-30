@@ -22,7 +22,9 @@
     "goHome": "Retour à l'accueil",
     "notFoundTitle": "Page introuvable",
     "notFoundMessage": "Cette page n'existe pas ou a été déplacée.",
-    "clear": "Effacer"
+    "clear": "Effacer",
+    "edit": "Modifier",
+    "close": "Fermer"
   },
   "tabs": {
     "home": "Accueil",
@@ -117,7 +119,14 @@
     "enableLocation": "Activer la localisation",
     "openSettings": "Ouvrir les réglages",
     "activeRide": "Course en cours",
-    "activeRideHint": "Touchez pour revenir au suivi"
+    "activeRideHint": "Touchez pour revenir au suivi",
+    "rideFinished": "Course terminée",
+    "rideFinishedHint": "Touchez pour noter votre chauffeur",
+    "stage": {
+      "offers": "Recherche de chauffeurs en cours…",
+      "tracking": "Votre chauffeur est en route",
+      "in-progress": "Touchez pour suivre votre trajet"
+    }
   },
   "driver": {
     "online": "En ligne",
@@ -128,7 +137,9 @@
     "offlineHint": "Passez en ligne pour recevoir des demandes.",
     "resumeRide": "Reprendre la course en cours",
     "seeRequests": "Voir les {{count}} demandes",
-    "seeRequests_one": "Voir la demande"
+    "seeRequests_one": "Voir la demande",
+    "resume": "Reprendre",
+    "finishCurrentFirst": "Terminez d’abord la course en cours"
   },
   "carpoolTab": {
     "search": "Rechercher un trajet",
@@ -238,7 +249,8 @@
     "editProfile": "Modifier le profil",
     "earnings": "Revenus",
     "requests": "Demandes",
-    "documents": "Documents et véhicule"
+    "documents": "Documents et véhicule",
+    "editTrip": "Modifier le trajet"
   },
   "rideStatus": {
     "searching": "Recherche",
@@ -311,7 +323,17 @@
     "recent": "Récents",
     "searchHint": "Tapez au moins 2 lettres : une adresse, un quartier, une ville (ex. « Oujda », « Gare Rabat-Agdal »).",
     "enable": "Activer",
-    "choosePickup": "Destination : {{place}}. D’où partez-vous ?"
+    "choosePickup": "Destination : {{place}}. D’où partez-vous ?",
+    "minimize": "Réduire (la course continue)",
+    "lateCancelWarning": "Votre chauffeur est déjà au point de départ : des frais de {{fee}} seront facturés.",
+    "cancelledWithFee": "Course annulée. Frais d’annulation : {{fee}}.",
+    "sendReport": "Envoyer le signalement",
+    "reportSentTitle": "Signalement envoyé",
+    "reportSentMessage": "Notre équipe vous recontacte rapidement. En cas de danger, utilisez le bouton SOS.",
+    "stopHere": "Arrêter la course ici",
+    "stopHereTitle": "Arrêter la course ici ?",
+    "stopHereMessage": "Le chauffeur vous dépose dès que possible. Le prix pourra être ajusté au trajet effectué.",
+    "editRoute": "Modifier"
   },
   "activity": {
     "rides": "Courses",
@@ -348,7 +370,15 @@
     "navigate": "Ouvrir la navigation",
     "collectCash": "Encaissez {{price}} auprès du passager.",
     "finish": "Terminer",
-    "cancelMessage": "Le passager sera prévenu de l’annulation."
+    "cancelMessage": "Le passager sera prévenu de l’annulation.",
+    "waiting": "Attente : {{time}}",
+    "noShow": "Passager absent",
+    "noShowIn": "Passager absent ({{time}})",
+    "noShowTitle": "Passager absent ?",
+    "noShowMessage": "{{name}} n’est pas venu. La course sera annulée et {{fee}} de frais d’attente lui seront facturés.",
+    "noShowConfirm": "Confirmer l’absence",
+    "cancelledTitle": "Course annulée",
+    "cancelledMessage": "Le passager a été prévenu."
   },
   "carpool": {
     "from": "Départ",
@@ -415,7 +445,19 @@
       "price": "Entre 10 et 1000 MAD",
       "sameCity": "Le départ et l’arrivée doivent être différents",
       "past": "Cette heure est déjà passée"
-    }
+    },
+    "booked": "{{count}} places réservées",
+    "booked_one": "1 place réservée",
+    "booked_zero": "Aucune réservation",
+    "tripCancelled": "Trajet annulé",
+    "cancelTrip": "Annuler le trajet",
+    "cancelTripMessage": "Le trajet ne sera plus visible par les passagers.",
+    "cancelTripBooked": "{{count}} places sont réservées : les passagers seront prévenus et remboursés.",
+    "cancelTripBooked_one": "1 place est réservée : le passager sera prévenu et remboursé.",
+    "passengersNotified": "{{count}} passagers prévenus.",
+    "passengersNotified_one": "1 passager prévenu.",
+    "updatedTitle": "Trajet modifié",
+    "alreadyBooked": "Quelqu’un a déjà réservé : le trajet ne peut plus être modifié."
   },
   "wallet": {
     "balance": "Solde disponible",
@@ -570,6 +612,34 @@
     "newRequestBody": "{{name}} propose {{price}} depuis {{place}}.",
     "test": "Tester une alerte",
     "testBody": "Ceci est un test : son, vibration et notification fonctionnent.",
-    "testHint": "Si vous n’entendez rien, vérifiez le volume, le mode silencieux et l’autorisation des notifications."
+    "testHint": "Si vous n’entendez rien, vérifiez le volume, le mode silencieux et l’autorisation des notifications.",
+    "endTitle": "Vous êtes arrivé 🎉",
+    "endBody": "Bienvenue à {{place}}. Pensez à noter votre chauffeur."
+  },
+  "reasons": {
+    "choose": "Choisissez un motif",
+    "other": "Autre raison",
+    "passenger": {
+      "waitTooLong": "L’attente est trop longue",
+      "changedMind": "J’ai changé d’avis",
+      "wrongAddress": "Mauvaise adresse de départ",
+      "driverAskedCancel": "Le chauffeur m’a demandé d’annuler",
+      "driverNotMoving": "Le chauffeur n’avance pas",
+      "changedPrice": "Prix modifié"
+    },
+    "driver": {
+      "passengerUnreachable": "Passager injoignable",
+      "wrongAddress": "Adresse de départ incorrecte",
+      "vehicleIssue": "Problème de véhicule",
+      "tooFar": "Départ trop éloigné",
+      "safety": "Je ne me sens pas en sécurité"
+    },
+    "problem": {
+      "unsafeDriving": "Conduite dangereuse",
+      "wrongRoute": "Mauvais itinéraire",
+      "vehicleIssue": "Problème de véhicule",
+      "behaviour": "Comportement inapproprié",
+      "priceDispute": "Désaccord sur le prix"
+    }
   }
 }

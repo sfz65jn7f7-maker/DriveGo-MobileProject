@@ -70,6 +70,10 @@ export type Ride = {
   distanceKm?: number;
   durationMinutes?: number;
   rating?: number;
+  cancelReason?: string;
+  cancelFee?: number;
+  reportedProblem?: string;
+  stoppedEarly?: boolean;
 };
 
 export type RideRequest = {
@@ -90,6 +94,10 @@ export type CarpoolTrip = {
   pricePerSeat: number;
   driver: DriverSummary;
   rules: string[];
+  /** Annulé par le chauffeur */
+  status?: 'active' | 'cancelled';
+  /** Places déjà réservées (trajets publiés par l'utilisateur) */
+  bookedSeats?: number;
 };
 
 export type Earnings = {

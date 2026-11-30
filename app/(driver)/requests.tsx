@@ -28,6 +28,7 @@ export default function RequestsScreen() {
   const online = useDriverStore((s) => s.online);
   const setOnline = useDriverStore((s) => s.setOnline);
   const setActiveRequest = useDriverStore((s) => s.setActiveRequest);
+  const activeRequest = useDriverStore((s) => s.activeRequest);
   const { data, isLoading, isError, refetch, isRefetching } = useIncomingRequests();
   const accept = useAcceptRequest();
   const counter = useCounterOffer();
@@ -82,6 +83,19 @@ export default function RequestsScreen() {
           keyExtractor={(r) => r.id}
           contentContainerStyle={styles.list}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refresh} tintColor={colors.primary} />}
+          ListHeaderComponent={
+            activeRequest ? (
+              <Card elevated onPress={() => router.push(ROUTES.driver.ride)} style={styles.resume}>
+                <View style={styles.flex}>
+                  <AppText variant="subheading">{t('driver.resumeRide')}</AppText>
+                  <AppText variant="caption" color="textSecondary">
+                    {activeRequest.passengerName} · {activeRequest.pickup.title} → {activeRequest.destination.title}
+                  </AppText>
+                </View>
+                <AppText variant="label" color="primary">{t('driver.resume')}</AppText>
+              </Card>
+            ) : undefined
+          }
           ListEmptyComponent={
             <EmptyState
               icon="hourglass-outline"
@@ -103,7 +117,12 @@ export default function RequestsScreen() {
               </View>
               <RouteSummary from={item.pickup.title} to={item.destination.title} compact />
               <View style={styles.actions}>
-                <Button label={t('ride.accept')} onPress={() => onAccept(item)} loading={accept.isPending && accept.variables === item.id} />
+                <Button
+                  label={activeRequest ? t('driver.finishCurrentFirst') : t('ride.accept')}
+                  onPress={() => onAccept(item)}
+                  disabled={!!activeRequest}
+                  loading={accept.isPending && accept.variables === item.id}
+                />
                 <View style={styles.row}>
                   <View style={styles.flex}>
                     <Button
@@ -153,5 +172,6 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
   actions: { gap: spacing.sm, marginTop: spacing.lg },
   row: { flexDirection: 'row', gap: spacing.sm },
+  resume: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   modal: { gap: spacing.lg, marginTop: spacing.md },
 });

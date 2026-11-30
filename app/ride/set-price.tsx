@@ -48,8 +48,12 @@ export default function SetPriceScreen() {
     const ride = await createRide.mutateAsync({ pickup, destination, price });
     setProposedPrice(price);
     setAcceptedOffer(null);
+    useRideStore.setState({ alertsSent: [] });
     setActiveRideId(ride.id);
-    router.push(ROUTES.ride.offers);
+    useRideStore.getState().setStage('offers');
+    // On vide le parcours de préparation : retour / glisser ← depuis les offres ramène à l'accueil
+    if (router.canDismiss()) router.dismissAll();
+    router.replace(ROUTES.ride.offers);
   };
 
   return (

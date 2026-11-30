@@ -1,5 +1,6 @@
 import '@/i18n';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { LogBox } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -10,11 +11,21 @@ import { ThemeProvider, useTheme } from '@/theme';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useSettingsStore } from '@/features/settings/settings.store';
 import { AppFrame } from '@/components/common/AppFrame';
+import { AnimatedSplash } from '@/components/common/AnimatedSplash';
 import { InAppAlert } from '@/components/common/InAppAlert';
 import { useNotificationSetup } from '@/features/notifications/useNotificationSetup';
+import { useLocationTracker } from '@/features/location/useLocationTracker';
+import { useActiveRideWatcher } from '@/features/ride/useActiveRideWatcher';
 import { queryClient } from '@/services/queryClient';
 
 void SplashScreen.preventAutoHideAsync();
+
+/**
+ * Avertissement interne à @gorhom/bottom-sheet (5.2.x) avec Reanimated 4 : la bibliothèque passe
+ * des dépendances à des hooks qui les ignorent sur mobile. Sans effet sur l'app ; masqué pour garder
+ * des logs lisibles. À retirer quand la bibliothèque sera corrigée.
+ */
+LogBox.ignoreLogs(['[Reanimated] Dependencies should only be used on the web']);
 
 
 /** UNIQUE point de décision du rôle : le groupe de pages affiché dépend de l'état d'authentification. */
@@ -28,15 +39,19 @@ function RootNavigator() {
   useEffect(() => {
     void useAuthStore.getState().hydrate();
   }, []);
-  // Canaux Android, permission, et ouverture de l'écran lié quand on touche une notification
-  useNotificationSetup();
-
   const ready = authReady && settingsReady;
-  useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
+  // Canaux Android, et ouverture de l'écran lié quand on touche une notification (une fois la navigation prête)
+  useNotificationSetup(ready);
+  // Position GPS suivie en continu et partagée par tous les écrans
+  useLocationTracker();
+  // Alertes de la course active, même quand son écran est fermé
+  useActiveRideWatcher();
+  // Écran de démarrage animé : affiché au lancement, retiré après son fondu de sortie
+  const [splashDone, setSplashDone] = useState(false);
+  const finishSplash = useCallback(() => setSplashDone(true), []);
+  const splash = splashDone ? null : <AnimatedSplash ready={ready} onFinish={finishSplash} />;
 
-  if (!ready) return null;
+  if (!ready) return splash;
 
   const isLoggedOut = !user;
   const isPassenger = !!user && activeRole === 'passenger';
@@ -46,7 +61,8 @@ function RootNavigator() {
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'auto'} />
-      <Stack screenOptions={{ headerShown: false }}>
+      {/* iPhone : glisser depuis n'importe où sur l'écran pour revenir (sauf écrans avec carte) */}
+      <Stack screenOptions={{ headerShown: false, fullScreenGestureEnabled: true }}>
         <Stack.Screen name="index" />
 
         <Stack.Protected guard={isLoggedOut}>
@@ -56,12 +72,13 @@ function RootNavigator() {
 
         <Stack.Protected guard={isPassenger}>
           <Stack.Screen name="(passenger)" />
-          <Stack.Screen name="ride" />
+          {/* Carte : glissement depuis le bord seulement, pour ne pas gêner le déplacement de la carte */}
+          <Stack.Screen name="ride" options={{ fullScreenGestureEnabled: false }} />
         </Stack.Protected>
 
         <Stack.Protected guard={isDriver}>
           <Stack.Screen name="(driver)" />
-          <Stack.Screen name="driver-ride" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="driver-ride" options={{ fullScreenGestureEnabled: false }} />
         </Stack.Protected>
 
         <Stack.Protected guard={isDriverPending}>
@@ -70,7 +87,8 @@ function RootNavigator() {
 
         {/* Pages communes aux deux rôles */}
         <Stack.Protected guard={!!user}>
-          <Stack.Screen name="carpool" />
+          {/* Rangées de pastilles défilantes : glissement depuis le bord seulement */}
+          <Stack.Screen name="carpool" options={{ fullScreenGestureEnabled: false }} />
           <Stack.Screen name="chat/[id]" />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="wallet" />
@@ -80,6 +98,7 @@ function RootNavigator() {
       </Stack>
       {/* Bannière d'alerte affichée par-dessus tous les écrans */}
       <InAppAlert />
+      {splash}
     </>
   );
 }

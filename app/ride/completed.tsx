@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -12,7 +12,6 @@ import { Screen } from '@/components/common/Screen';
 import { DriverCard } from '@/components/ride/DriverCard';
 import { RouteSummary } from '@/components/ride/RouteSummary';
 import { useRateRide, useRide } from '@/features/ride';
-import { useBlockBack } from '@/hooks/useBlockBack';
 import { useRideStore } from '@/store/ride.store';
 import { ROUTES } from '@/constants/routes';
 import { spacing, useTheme } from '@/theme';
@@ -36,7 +35,12 @@ export default function CompletedScreen() {
     reset();
     router.dismissTo(ROUTES.passenger.home);
   };
-  useBlockBack(finish);
+  // Arrivé ici depuis une notification / la carte de l'accueil : la course est bien terminée.
+  // Glisser ← ramène à l'accueil, la carte « Course terminée » permet de revenir noter.
+  useEffect(() => {
+    const store = useRideStore.getState();
+    if (store.activeRideId && store.stage !== 'completed') store.setStage('completed');
+  }, []);
 
   const submit = async () => {
     if (rideId && rating) await rate.mutateAsync({ rideId, rating, comment: comment.trim() || undefined });

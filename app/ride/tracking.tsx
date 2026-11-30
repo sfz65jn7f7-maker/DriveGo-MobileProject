@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
-import { notify } from '@/features/notifications';
+import { useMemo, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -7,74 +6,71 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { DriverCard } from '@/components/ride/DriverCard';
+import { MinimizeButton } from '@/components/ride/MinimizeButton';
+import { ReasonModal } from '@/components/ride/ReasonModal';
 import { RideMap } from '@/components/ride/RideMap';
 import { RideStatusSheet } from '@/components/ride/RideStatusSheet';
-import { useCancelRide, useRouteSimulation } from '@/features/ride';
-import { useBlockBack } from '@/hooks/useBlockBack';
-import { rideService } from '@/services/ride.service';
+import { APPROACH_MS, useCancelRide, useRouteSimulation } from '@/features/ride';
 import { useRideStore } from '@/store/ride.store';
 import { ROUTES } from '@/constants/routes';
 import { radius, spacing, useTheme } from '@/theme';
-import { ask } from '@/utils/dialog';
+import { notify as showMessage } from '@/utils/dialog';
 import { formatPrice } from '@/utils/format';
 import { offset } from '@/utils/geo';
 
-/** Durée simulée de l'approche du chauffeur (à remplacer par le temps réel du backend). */
-const APPROACH_MS = 20_000;
+/** Frais d'annulation quand le chauffeur est déjà au point de départ. */
+const LATE_CANCEL_FEE = 10;
 
+const CANCEL_REASONS = [
+  'reasons.passenger.waitTooLong',
+  'reasons.passenger.changedMind',
+  'reasons.passenger.wrongAddress',
+  'reasons.passenger.driverAskedCancel',
+  'reasons.passenger.driverNotMoving',
+  'reasons.other',
+];
+
+/**
+ * Suivi du chauffeur. Glisser ← (iPhone), retour Android ou flèche ↓ : la course est RÉDUITE,
+ * pas annulée (reprise depuis la carte « Course en cours » de l'accueil). Les alertes continuent.
+ */
 export default function TrackingScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
   const rideId = useRideStore((s) => s.activeRideId);
   const pickup = useRideStore((s) => s.pickup);
-  const destination = useRideStore((s) => s.destination);
   const offer = useRideStore((s) => s.acceptedOffer);
+  const stageStartedAt = useRideStore((s) => s.stageStartedAt);
+  const setStage = useRideStore((s) => s.setStage);
   const reset = useRideStore((s) => s.reset);
   const cancel = useCancelRide();
+  const [cancelOpen, setCancelOpen] = useState(false);
 
   const start = useMemo(() => (pickup ? offset(pickup.coords) : null), [pickup]);
-  const { position, progress, done } = useRouteSimulation(start, pickup?.coords, APPROACH_MS, !!offer);
+  const { position, progress, done } = useRouteSimulation(start, pickup?.coords, APPROACH_MS, stageStartedAt);
 
-  useEffect(() => {
-    if (rideId) void rideService.setStatus(rideId, done ? 'arriving' : 'driver_assigned');
-  }, [rideId, done]);
-
-  // Alertes : « arrive dans 1 min » puis « est arrivé » (une seule fois chacune)
-  const near = progress >= 0.75;
-  const driverName = offer?.driver.name ?? '';
-  const plate = offer?.driver.vehicle.plate ?? '';
-  useEffect(() => {
-    if (!near || done) return;
-    void notify({ kind: 'ride', title: t('alerts.driverNearTitle'), body: t('alerts.driverNearBody', { name: driverName }), url: ROUTES.ride.tracking });
-  }, [near, done, driverName, t]);
-  useEffect(() => {
-    if (!done) return;
-    void notify({ kind: 'ride', title: t('alerts.driverArrivedTitle'), body: t('alerts.driverArrivedBody', { name: driverName, plate }), url: ROUTES.ride.tracking });
-  }, [done, driverName, plate, t]);
-
-  const confirmCancel = useCallback(async () => {
-    const ok = await ask(t('ride.cancelTitle'), t('ride.cancelDriverMessage'), t('ride.cancelRide'), t('common.no'));
-    if (!ok || !rideId) return;
-    await cancel.mutateAsync(rideId);
-    reset();
-    router.dismissTo(ROUTES.passenger.home);
-  }, [t, rideId, cancel, reset, router]);
-
-  useBlockBack(confirmCancel);
-
-  if (!rideId || !pickup || !destination || !offer) return <Redirect href={ROUTES.passenger.home} />;
+  if (!rideId || !pickup || !offer) return <Redirect href={ROUTES.passenger.home} />;
 
   const eta = Math.max(1, Math.ceil(offer.etaMinutes * (1 - progress)));
 
-  const startRide = async () => {
-    await rideService.setStatus(rideId, 'in_progress');
+  const startRide = () => {
+    setStage('in-progress');
     router.replace(ROUTES.ride.inProgress);
+  };
+
+  const confirmCancel = async (reason: string) => {
+    setCancelOpen(false);
+    await cancel.mutateAsync({ rideId, reason, fee: done ? LATE_CANCEL_FEE : 0 });
+    reset();
+    if (done) showMessage(t('ride.cancelledWithFee', { fee: formatPrice(LATE_CANCEL_FEE) }));
+    router.dismissTo(ROUTES.passenger.home);
   };
 
   return (
     <View style={styles.flex}>
       <RideMap pickup={pickup.coords} driver={position} />
+      <MinimizeButton fallback={ROUTES.passenger.home} />
 
       <RideStatusSheet
         title={done ? t('ride.driverArrived') : t('ride.driverComing', { minutes: eta })}
@@ -108,11 +104,24 @@ export default function TrackingScreen() {
             {done ? (
               <Button label={t('ride.startRide')} icon="play" onPress={startRide} />
             ) : (
-              <Button label={t('ride.cancelRide')} variant="secondary" onPress={confirmCancel} loading={cancel.isPending} />
+              <Button label={t('ride.cancelRide')} variant="secondary" onPress={() => setCancelOpen(true)} loading={cancel.isPending} />
             )}
           </View>
         </View>
+        {done ? (
+          <Button label={t('ride.cancelRide')} variant="ghost" onPress={() => setCancelOpen(true)} loading={cancel.isPending} />
+        ) : null}
       </RideStatusSheet>
+
+      <ReasonModal
+        visible={cancelOpen}
+        title={t('ride.cancelTitle')}
+        reasons={CANCEL_REASONS}
+        warning={done ? t('ride.lateCancelWarning', { fee: formatPrice(LATE_CANCEL_FEE) }) : t('ride.cancelDriverMessage')}
+        confirmLabel={t('ride.cancelRide')}
+        onConfirm={(reason) => void confirmCancel(reason)}
+        onClose={() => setCancelOpen(false)}
+      />
     </View>
   );
 }

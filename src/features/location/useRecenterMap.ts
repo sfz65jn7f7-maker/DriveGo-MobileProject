@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { Platform } from 'react-native';
 import type MapView from 'react-native-maps';
@@ -7,47 +7,48 @@ import type { Coords } from '@/types';
 
 type LocationApi = Pick<ReturnType<typeof useLocation>, 'status' | 'request' | 'refresh' | 'openSettings'>;
 
-const zoom = (c: Coords) => ({ ...c, latitudeDelta: 0.01, longitudeDelta: 0.01 });
+const ZOOM = { latitudeDelta: 0.01, longitudeDelta: 0.01 };
 
 /**
- * Bouton « recentrer » commun à l'accueil passager et au tableau de bord chauffeur.
- * - centre la carte UNE seule fois quand la première position arrive (évite la boucle refresh → coords → refresh) ;
- * - gère les cas permission refusée / GPS coupé.
+ * Carte qui suit l'utilisateur (comme Uber / Google Maps) :
+ * - elle suit la position tant que l'utilisateur ne la déplace pas lui-même ;
+ * - dès qu'il la fait glisser, le suivi s'arrête ;
+ * - le bouton « recentrer » relit la position ACTUELLE et réactive le suivi.
+ * Web : la carte (iframe) n'est recentrée qu'à la demande, pour éviter de la recharger en boucle.
  */
 export function useRecenterMap(mapRef: RefObject<MapView | null>, position: Coords | null, location: LocationApi) {
   const { status, request, refresh, openSettings } = location;
+  const [following, setFollowing] = useState(true);
+  const centered = useRef(false);
 
-  const recenter = useCallback(async () => {
-    const blocked = status === 'blocked' || status === 'servicesDisabled';
-    const animate = (c: Coords) => mapRef.current?.animateToRegion(zoom(c), 400);
-    let target = position;
+  const zoomTo = useCallback((c: Coords) => mapRef.current?.animateToRegion({ ...c, ...ZOOM }, 400), [mapRef]);
 
-    // Web : la position n'est pas suivie en continu, on la redemande à chaque clic.
-    if (Platform.OS === 'web') {
-      if (blocked) {
-        void openSettings();
-        return;
-      }
-      if (status === 'granted' || (await request()) === 'granted') target = (await refresh()) ?? position;
-    }
-    if (target) {
-      animate(target);
+  // Suivi : premier centrage avec zoom, puis déplacement doux en gardant le zoom choisi
+  useEffect(() => {
+    if (!position || !following) return;
+    if (!centered.current) {
+      centered.current = true;
+      zoomTo(position);
       return;
     }
-    // Mobile sans position connue : on demande la permission ou on ouvre les réglages.
-    if (blocked) void openSettings();
-    else if (status === 'granted' || (await request()) === 'granted') {
-      const next = await refresh();
-      if (next) animate(next);
+    if (Platform.OS !== 'web') mapRef.current?.animateCamera({ center: position }, { duration: 600 });
+  }, [mapRef, position, following, zoomTo]);
+
+  const recenter = useCallback(async () => {
+    setFollowing(true);
+    if (status === 'blocked' || status === 'servicesDisabled') {
+      if (position) zoomTo(position);
+      else void openSettings();
+      return;
     }
-  }, [mapRef, position, status, request, refresh, openSettings]);
+    if (status !== 'granted' && (await request()) !== 'granted') return;
+    // Lecture fraîche : jamais la position du début de session
+    const fresh = (await refresh()) ?? position;
+    if (fresh) zoomTo(fresh);
+  }, [status, position, request, refresh, openSettings, zoomTo]);
 
-  const centered = useRef(false);
-  useEffect(() => {
-    if (!position || centered.current) return;
-    centered.current = true;
-    mapRef.current?.animateToRegion(zoom(position), 400);
-  }, [mapRef, position]);
+  /** À brancher sur `onPanDrag` de la carte : l'utilisateur explore, on arrête de le suivre. */
+  const stopFollowing = useCallback(() => setFollowing(false), []);
 
-  return recenter;
+  return { recenter, stopFollowing, following };
 }

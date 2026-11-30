@@ -1,56 +1,59 @@
-import { useCallback, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Share, StyleSheet, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
+import { MinimizeButton } from '@/components/ride/MinimizeButton';
+import { ReasonModal } from '@/components/ride/ReasonModal';
 import { RideMap } from '@/components/ride/RideMap';
 import { RideStatusSheet } from '@/components/ride/RideStatusSheet';
 import { RouteSummary } from '@/components/ride/RouteSummary';
-import { notify } from '@/features/notifications';
-import { useRouteSimulation } from '@/features/ride';
+import { RIDE_MS, useRouteSimulation } from '@/features/ride';
 import { useSettingsStore } from '@/features/settings/settings.store';
-import { useBlockBack } from '@/hooks/useBlockBack';
 import { rideService } from '@/services/ride.service';
 import { useRideStore } from '@/store/ride.store';
 import { ROUTES } from '@/constants/routes';
-import { radius, spacing, useTheme } from '@/theme';
+import { layout, radius, spacing, useTheme } from '@/theme';
 import { ask, notify as showMessage } from '@/utils/dialog';
 import { estimateMinutes, roadDistanceKm } from '@/utils/geo';
 
-/** Durée simulée du trajet (accélérée pour la démo). */
-const RIDE_MS = 30_000;
 /** Numéro de la police au Maroc. */
 const POLICE = '19';
 
+const PROBLEMS = [
+  'reasons.problem.unsafeDriving',
+  'reasons.problem.wrongRoute',
+  'reasons.problem.vehicleIssue',
+  'reasons.problem.behaviour',
+  'reasons.problem.priceDispute',
+  'reasons.other',
+];
+
+/** Course en cours. Glisser ← / flèche ↓ : course réduite (elle continue, les alertes aussi). */
 export default function InProgressScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const rideId = useRideStore((s) => s.activeRideId);
   const pickup = useRideStore((s) => s.pickup);
   const destination = useRideStore((s) => s.destination);
   const offer = useRideStore((s) => s.acceptedOffer);
+  const stageStartedAt = useRideStore((s) => s.stageStartedAt);
+  const setStage = useRideStore((s) => s.setStage);
   const contacts = useSettingsStore((s) => s.emergencyContacts);
+  const [reportOpen, setReportOpen] = useState(false);
 
-  const { position, progress, done } = useRouteSimulation(pickup?.coords, destination?.coords, RIDE_MS);
+  const { position, progress, done } = useRouteSimulation(pickup?.coords, destination?.coords, RIDE_MS, stageStartedAt);
 
   useEffect(() => {
-    if (!done || !rideId) return;
-    void rideService.setStatus(rideId, 'completed').then(() => router.replace(ROUTES.ride.completed));
-  }, [done, rideId, router]);
-
-  const almost = progress >= 0.85;
-  const destinationTitle = destination?.title ?? '';
-  useEffect(() => {
-    if (!almost) return;
-    void notify({ kind: 'ride', title: t('alerts.almostTitle'), body: t('alerts.almostBody', { place: destinationTitle }), url: ROUTES.ride.inProgress });
-  }, [almost, destinationTitle, t]);
-
-  // Pas d'annulation possible une fois à bord : le retour Android affiche juste un message
-  const onBack = useCallback(() => showMessage(t('ride.inProgressBack')), [t]);
-  useBlockBack(onBack);
+    if (!done) return;
+    setStage('completed');
+    router.replace(ROUTES.ride.completed);
+  }, [done, setStage, router]);
 
   if (!rideId || !pickup || !destination) return <Redirect href={ROUTES.passenger.home} />;
 
@@ -78,11 +81,27 @@ export default function InProgressScreen() {
     if (ok) void Linking.openURL(`tel:${contact?.phone ?? POLICE}`);
   };
 
+  const report = async (reason: string) => {
+    setReportOpen(false);
+    await rideService.reportProblem(rideId, reason);
+    showMessage(t('ride.reportSentTitle'), t('ride.reportSentMessage'));
+  };
+
+  const stopHere = async (reason: string | null) => {
+    setReportOpen(false);
+    const ok = await ask(t('ride.stopHereTitle'), t('ride.stopHereMessage'), t('ride.stopHere'), t('common.cancel'));
+    if (!ok) return;
+    await rideService.stopEarly(rideId, reason);
+    setStage('completed');
+    router.replace(ROUTES.ride.completed);
+  };
+
   return (
     <View style={styles.flex}>
       <RideMap pickup={pickup.coords} destination={destination.coords} driver={position} showRoute />
+      <MinimizeButton fallback={ROUTES.passenger.home} />
 
-      <View style={styles.sosBox}>
+      <View style={[styles.sosBox, { top: insets.top + spacing.md }]}>
         <IconButton icon="shield-checkmark" variant="floating" color="danger" accessibilityLabel={t('ride.sosTitle')} onPress={sos} />
       </View>
 
@@ -108,14 +127,25 @@ export default function InProgressScreen() {
             onPress={() => router.push(ROUTES.chat(rideId, offer?.driver.name))}
           />
         </View>
+        <Button label={t('ride.reportProblem')} icon="flag-outline" variant="ghost" onPress={() => setReportOpen(true)} />
       </RideStatusSheet>
+
+      <ReasonModal
+        visible={reportOpen}
+        title={t('ride.reportProblem')}
+        reasons={PROBLEMS}
+        confirmLabel={t('ride.sendReport')}
+        onConfirm={(reason) => void report(reason)}
+        secondary={{ label: t('ride.stopHere'), onPress: (reason) => void stopHere(reason) }}
+        onClose={() => setReportOpen(false)}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  sosBox: { position: 'absolute', top: 60, end: 20 },
+  sosBox: { position: 'absolute', end: layout.screenPadding },
   progress: { height: 4, borderRadius: radius.pill, overflow: 'hidden' },
   bar: { height: 4, borderRadius: radius.pill },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

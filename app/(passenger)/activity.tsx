@@ -15,6 +15,7 @@ import { RouteSummary } from '@/components/ride/RouteSummary';
 import { useMyBookings } from '@/features/carpool';
 import { useRideHistory } from '@/features/ride';
 import { ROUTES } from '@/constants/routes';
+import { useUiStore } from '@/store/ui.store';
 import { spacing, useTheme } from '@/theme';
 import { formatDateTime, formatPrice } from '@/utils/format';
 
@@ -59,7 +60,10 @@ export default function ActivityScreen() {
               title={t('activity.noRides')}
               message={t('activity.noRidesHint')}
               actionLabel={t('activity.bookRide')}
-              onAction={() => router.push(ROUTES.ride.searchDestination)}
+              onAction={() => {
+                useUiStore.getState().requestSheet('search');
+                router.navigate(ROUTES.passenger.home);
+              }}
             />
           }
           renderItem={({ item }) => (

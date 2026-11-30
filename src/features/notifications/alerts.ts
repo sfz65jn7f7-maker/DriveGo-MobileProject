@@ -1,6 +1,6 @@
 import { AppState, Platform, Vibration } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
+import { AndroidImportance, AndroidNotificationVisibility, SchedulableTriggerInputTypes } from 'expo-notifications';
 import { useSettingsStore } from '@/features/settings/settings.store';
 import { notificationService } from '@/services/notification.service';
 import { queryClient } from '@/services/queryClient';
@@ -70,7 +70,14 @@ function isEnabled(kind: AlertKind) {
   return driverPrefs.alertSound;
 }
 
-type AlertInput = { kind: AlertKind; title: string; body: string; url?: string };
+type AlertInput = {
+  kind: AlertKind;
+  title: string;
+  body: string;
+  url?: string;
+  /** Déjà affichée par le téléphone (programmée en arrière-plan) : on l'ajoute seulement à la liste. */
+  silent?: boolean;
+};
 
 /**
  * Alerte unique pour toute l'app :
@@ -78,13 +85,14 @@ type AlertInput = { kind: AlertKind; title: string; body: string; url?: string }
  * - app en arrière-plan → notification système avec son ;
  * - ajout dans la liste « Notifications » (badge de la cloche).
  */
-export async function notify({ kind, title, body, url }: AlertInput) {
+export async function notify({ kind, title, body, url, silent }: AlertInput) {
   if (!isEnabled(kind)) return;
   const { notifications } = useSettingsStore.getState();
   const foreground = AppState.currentState === 'active';
 
   notificationService.add({ type: kind === 'message' ? 'system' : 'ride', title, body });
   void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+  if (silent) return;
 
   if (foreground) {
     useAlertStore.getState().show({ kind, title, body, url });
@@ -112,4 +120,36 @@ export async function notify({ kind, title, body, url }: AlertInput) {
   } catch {
     // Notification système indisponible : la bannière in-app a déjà prévenu l'utilisateur.
   }
+}
+
+/**
+ * Programme une notification système dans `seconds` secondes.
+ * Sert quand l'app passe en arrière-plan : le JavaScript est alors mis en pause par le téléphone,
+ * c'est donc le système qui doit sonner au bon moment (ex. « Votre chauffeur est arrivé », écran verrouillé).
+ * Renvoie l'identifiant à annuler au retour dans l'app, ou null si rien n'a été programmé.
+ */
+export async function scheduleAlert({ kind, title, body, url }: Omit<AlertInput, 'silent'>, seconds: number) {
+  if (Platform.OS === 'web' || !isEnabled(kind)) return null;
+  const { notifications } = useSettingsStore.getState();
+  if (!notifications.push) return null;
+  try {
+    // Pas de demande de permission ici : l'app passe en arrière-plan, la fenêtre ne serait pas vue
+    if (!(await Notifications.getPermissionsAsync()).granted) return null;
+    return await Notifications.scheduleNotificationAsync({
+      content: { title, body, sound: notifications.sound ? 'default' : undefined, data: { url } },
+      trigger: {
+        type: SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: Math.max(1, Math.round(seconds)),
+        channelId: CHANNELS[kind].id,
+      },
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** Annule une notification programmée (sans effet si elle a déjà été affichée). */
+export function cancelScheduledAlert(id: string) {
+  if (Platform.OS === 'web') return;
+  void Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined);
 }

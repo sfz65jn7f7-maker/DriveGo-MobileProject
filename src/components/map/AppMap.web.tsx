@@ -11,6 +11,8 @@ type Props = {
   showsUserLocation?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
+  /** Appelé quand l'utilisateur fait glisser la carte (arrête le suivi de position) */
+  onPanDrag?: () => void;
 };
 
 /** Version web de la carte (OpenStreetMap). Le mobile garde AppMap.tsx. */

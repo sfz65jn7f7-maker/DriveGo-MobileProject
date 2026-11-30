@@ -11,11 +11,13 @@ type Props = {
   showsUserLocation?: boolean;
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
+  /** Appelé quand l'utilisateur fait glisser la carte (arrête le suivi de position) */
+  onPanDrag?: () => void;
 };
 
 /** Carte unique de l'appli : style sombre automatique en mode sombre. */
 export const AppMap = forwardRef<MapView, Props>(function AppMap(
-  { initialRegion = DEFAULT_REGION, showsUserLocation = true, style, children },
+  { initialRegion = DEFAULT_REGION, showsUserLocation = true, style, children, onPanDrag },
   ref,
 ) {
   const { isDark } = useTheme();
@@ -29,6 +31,7 @@ export const AppMap = forwardRef<MapView, Props>(function AppMap(
       showsUserLocation={showsUserLocation}
       showsMyLocationButton={false}
       toolbarEnabled={false}
+      onPanDrag={onPanDrag}
     >
       {children}
     </MapView>

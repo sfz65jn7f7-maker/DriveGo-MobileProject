@@ -12,8 +12,8 @@ import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { OfferCard } from '@/components/ride/OfferCard';
 import { useAcceptOffer, useCancelRide, useRideOffers } from '@/features/ride';
 import { notify } from '@/features/notifications';
-import { useBlockBack } from '@/hooks/useBlockBack';
 import { useRideStore } from '@/store/ride.store';
+import { useUiStore } from '@/store/ui.store';
 import { ROUTES } from '@/constants/routes';
 import { spacing, useTheme } from '@/theme';
 import type { DriverOffer } from '@/types';
@@ -58,17 +58,17 @@ export default function OffersScreen() {
   const confirmCancel = useCallback(async () => {
     const ok = await ask(t('ride.cancelTitle'), t('ride.cancelMessage'), t('ride.cancelRide'), t('common.no'));
     if (!ok || !rideId) return;
-    await cancel.mutateAsync(rideId);
+    await cancel.mutateAsync({ rideId, reason: 'reasons.passenger.changedMind' });
     reset();
     router.dismissTo(ROUTES.passenger.home);
   }, [t, rideId, cancel, reset, router]);
 
-  useBlockBack(confirmCancel);
-
-  // Alerte sonore dès que les premières offres arrivent
+  // Alerte sonore dès que les premières offres arrivent (une seule fois, même si on revient sur l'écran)
   const offersCount = offers?.length ?? 0;
   useEffect(() => {
-    if (!offersCount) return;
+    const store = useRideStore.getState();
+    if (!offersCount || store.alertsSent.includes('offers')) return;
+    store.markAlert('offers');
     void notify({
       kind: 'ride',
       title: t('alerts.offersTitle'),
@@ -82,14 +82,26 @@ export default function OffersScreen() {
   const onAccept = async (offer: DriverOffer) => {
     await accept.mutateAsync({ rideId, offer });
     setAcceptedOffer(offer);
+    useRideStore.getState().setStage('tracking');
     router.replace(ROUTES.ride.tracking);
+  };
+
+  // Nouveau prix = nouvelle demande : on abandonne discrètement la recherche en cours
+  const changePrice = () => {
+    void cancel.mutateAsync({ rideId, reason: 'reasons.passenger.changedPrice' });
+    setAcceptedOffer(null);
+    useRideStore.setState({ activeRideId: null, stage: null, stageStartedAt: null, alertsSent: [] });
+    // Retour à l'accueil, panneau ouvert sur le prix (même trajet)
+    useUiStore.getState().requestSheet('price');
+    router.dismissTo(ROUTES.passenger.home);
   };
 
   const cheapest = offers?.length ? Math.min(...offers.map((o) => o.price)) : null;
 
   return (
     <Screen>
-      <ScreenHeader title={t('screens.offers')} showBack={false} />
+      {/* Flèche / glisser ← : la recherche continue en arrière-plan (course « réduite ») */}
+      <ScreenHeader title={t('screens.offers')} />
 
       {isError ? (
         <ErrorView onRetry={refetch} />
@@ -120,7 +132,7 @@ export default function OffersScreen() {
 
       <View style={styles.footer}>
         {!isLoading ? (
-          <Button label={t('ride.changePrice')} variant="secondary" icon="pricetag-outline" onPress={() => router.back()} />
+          <Button label={t('ride.changePrice')} variant="secondary" icon="pricetag-outline" onPress={changePrice} />
         ) : null}
         <Button label={t('ride.cancelRide')} variant="ghost" onPress={confirmCancel} loading={cancel.isPending || accept.isPending} />
       </View>

@@ -15,7 +15,6 @@ import { AppMap } from '@/components/map/AppMap';
 import { useDriverStore, useEarnings, useIncomingRequests } from '@/features/driver';
 import { useLocation } from '@/features/location/useLocation';
 import { useRecenterMap } from '@/features/location/useRecenterMap';
-import { useWatchLocation } from '@/features/location/useWatchLocation';
 import { ROUTES } from '@/constants/routes';
 import { layout, radius, shadows, spacing, useTheme } from '@/theme';
 import { formatPrice } from '@/utils/format';
@@ -31,16 +30,14 @@ export default function DriverDashboard() {
   const setOnline = useDriverStore((s) => s.setOnline);
   const activeRequest = useDriverStore((s) => s.activeRequest);
   const location = useLocation();
-  // Suivi continu uniquement quand le chauffeur est en ligne (économie de batterie)
-  const live = useWatchLocation(online);
-  const position = live ?? location.coords;
-  const recenter = useRecenterMap(mapRef, position, location);
+  // Position partagée, suivie en continu (plus précise quand le chauffeur est en ligne)
+  const { recenter, stopFollowing, following } = useRecenterMap(mapRef, location.coords, location);
   const { data: requests } = useIncomingRequests();
   const { data: earnings } = useEarnings();
 
   return (
     <View style={styles.flex}>
-      <AppMap ref={mapRef} />
+      <AppMap ref={mapRef} onPanDrag={stopFollowing} />
 
       <View style={[styles.top, { top: insets.top + spacing.md }]}>
         <View style={[styles.avatarRing, { backgroundColor: colors.surface }, shadows.sm]}>
@@ -51,7 +48,7 @@ export default function DriverDashboard() {
 
       <View style={styles.bottom}>
         <View style={styles.recenter}>
-          <IconButton icon="locate" variant="floating" accessibilityLabel={t('home.recenter')} onPress={recenter} />
+          <IconButton icon={following ? 'navigate' : 'locate-outline'} variant="floating" accessibilityLabel={t('home.recenter')} onPress={recenter} />
         </View>
 
         {activeRequest ? (

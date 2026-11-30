@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -10,14 +10,16 @@ import { Chip, ChipGroup } from '@/components/ui/Chip';
 import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
+import { Loader } from '@/components/common/Loader';
 import { SeatSelector } from '@/components/carpool/SeatSelector';
-import { publishTripSchema, usePublishTrip } from '@/features/carpool';
+import { publishTripSchema, useCarpoolTrip, usePublishTrip, useUpdateTrip } from '@/features/carpool';
 import type { PublishTripForm, PublishTripValues } from '@/features/carpool';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { CARPOOL_RULES } from '@/services/mocks/carpool';
 import { ROUTES } from '@/constants/routes';
 import { spacing } from '@/theme';
-import { formatDay, nextDays } from '@/utils/date';
+import { formatDay, isSameDay, nextDays } from '@/utils/date';
+import type { CarpoolTrip } from '@/types';
 import { notify } from '@/utils/dialog';
 
 /** Date de départ à partir du jour choisi et de l'heure « HH:MM ». */
@@ -28,20 +30,51 @@ function departureFrom(day: string, time: string) {
   return departure;
 }
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Publication d'un trajet, ou modification si `?id=` est fourni (tant que personne n'a réservé). */
 export default function PublishTripScreen() {
+  const { t } = useTranslation();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { data: trip, isLoading } = useCarpoolTrip(id);
+  if (id && isLoading) {
+    return (
+      <Screen>
+        <ScreenHeader title={t('screens.editTrip')} />
+        <Loader />
+      </Screen>
+    );
+  }
+  return <PublishForm key={trip?.id ?? 'new'} editing={id ? (trip ?? null) : null} />;
+}
+
+function PublishForm({ editing }: { editing: CarpoolTrip | null }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const publish = usePublishTrip();
+  const update = useUpdateTrip();
   const [days] = useState(() => nextDays(7));
-  const [day, setDay] = useState(() => days[0].toISOString());
-  const [seats, setSeats] = useState(3);
-  const [rules, setRules] = useState<string[]>(['noSmoking']);
+  const [day, setDay] = useState(() => {
+    if (!editing) return days[0].toISOString();
+    const match = days.find((d) => isSameDay(d, new Date(editing.departureAt)));
+    return (match ?? days[0]).toISOString();
+  });
+  const [seats, setSeats] = useState(editing?.seatsAvailable ?? 3);
+  const [rules, setRules] = useState<string[]>(editing?.rules ?? ['noSmoking']);
   const [pastError, setPastError] = useState(false);
 
+  const departure0 = editing ? new Date(editing.departureAt) : null;
   const { control, handleSubmit } = useForm<PublishTripForm, unknown, PublishTripValues>({
     resolver: zodResolver(publishTripSchema),
-    defaultValues: { from: '', to: '', time: '08:00', price: '50' },
+    defaultValues: editing
+      ? {
+          from: editing.from,
+          to: editing.to,
+          time: `${pad(departure0!.getHours())}:${pad(departure0!.getMinutes())}`,
+          price: String(editing.pricePerSeat),
+        }
+      : { from: '', to: '', time: '08:00', price: '50' },
   });
 
   const toggleRule = (rule: string) =>
@@ -54,17 +87,25 @@ export default function PublishTripScreen() {
       return;
     }
     setPastError(false);
-    await publish.mutateAsync({
-      input: {
-        from: values.from.trim(),
-        to: values.to.trim(),
-        departureAt: departure.toISOString(),
-        seats,
-        pricePerSeat: values.price,
-        rules,
-      },
-      driver: user,
-    });
+    const input = {
+      from: values.from.trim(),
+      to: values.to.trim(),
+      departureAt: departure.toISOString(),
+      seats,
+      pricePerSeat: values.price,
+      rules,
+    };
+    if (editing) {
+      try {
+        await update.mutateAsync({ id: editing.id, input });
+        notify(t('carpool.updatedTitle'));
+        router.back();
+      } catch {
+        notify(t('common.errorTitle'), t('carpool.alreadyBooked'));
+      }
+      return;
+    }
+    await publish.mutateAsync({ input, driver: user });
     notify(t('carpool.publishedTitle'), t('carpool.publishedMessage'));
     router.replace(ROUTES.carpool.myTrips);
   });
@@ -88,7 +129,7 @@ export default function PublishTripScreen() {
 
   return (
     <Screen scroll keyboard>
-      <ScreenHeader title={t('screens.publishTrip')} />
+      <ScreenHeader title={editing ? t('screens.editTrip') : t('screens.publishTrip')} />
 
       {text('from', t('carpool.from'), { leftIcon: 'radio-button-on-outline', placeholder: t('carpool.cityPlaceholder'), autoCapitalize: 'words' })}
       {text('to', t('carpool.to'), { leftIcon: 'flag-outline', placeholder: t('carpool.cityPlaceholder'), autoCapitalize: 'words' })}
@@ -125,7 +166,7 @@ export default function PublishTripScreen() {
         ))}
       </View>
 
-      <Button label={t('carpool.publishButton')} icon="paper-plane-outline" onPress={submit} loading={publish.isPending} style={styles.submit} />
+      <Button label={editing ? t('common.save') : t('carpool.publishButton')} icon="paper-plane-outline" onPress={submit} loading={publish.isPending || update.isPending} style={styles.submit} />
     </Screen>
   );
 }

@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 
 export default function SectionLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  // iPhone : retour en glissant depuis n'importe où sur l'écran
+  return <Stack screenOptions={{ headerShown: false, fullScreenGestureEnabled: true }} />;
 }

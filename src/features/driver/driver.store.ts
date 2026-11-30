@@ -8,8 +8,15 @@ type DriverState = {
   online: boolean;
   /** Course acceptée en cours (côté chauffeur). */
   activeRequest: RideRequest | null;
+  /** Acceptation de la course (début du trajet vers le passager) */
+  acceptedAt: number | null;
+  /** Passager monté à bord */
+  boardedAt: number | null;
   setOnline: (online: boolean) => void;
   setActiveRequest: (request: RideRequest | null) => void;
+  setBoarded: () => void;
+  /** Déconnexion : hors ligne, aucune course */
+  reset: () => void;
 };
 
 export const useDriverStore = create<DriverState>()(
@@ -17,8 +24,13 @@ export const useDriverStore = create<DriverState>()(
     (set) => ({
       online: false,
       activeRequest: null,
+      acceptedAt: null,
+      boardedAt: null,
       setOnline: (online) => set({ online }),
-      setActiveRequest: (activeRequest) => set({ activeRequest }),
+      setActiveRequest: (activeRequest) =>
+        set({ activeRequest, acceptedAt: activeRequest ? Date.now() : null, boardedAt: null }),
+      setBoarded: () => set({ boardedAt: Date.now() }),
+      reset: () => set({ online: false, activeRequest: null, acceptedAt: null, boardedAt: null }),
     }),
     { name: 'drivego-driver', storage: createJSONStorage(() => AsyncStorage) },
   ),

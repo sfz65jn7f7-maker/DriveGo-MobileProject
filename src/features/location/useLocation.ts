@@ -1,33 +1,33 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Linking } from 'react-native';
 import * as Location from 'expo-location';
-import {
-  isLocationServiceEnabled,
-  readPermissionStatus,
-  requestForegroundPermission,
-} from './location.permissions';
-import type { LocationStatus } from './location.permissions';
+import { isLocationServiceEnabled, requestForegroundPermission } from './location.permissions';
+import { useLocationStore } from './location.store';
 import type { Coords } from '@/types';
 
-/** Permission + position ponctuelle (passager). */
-export function useLocation({ autoFetch = true }: { autoFetch?: boolean } = {}) {
-  const [status, setStatus] = useState<LocationStatus>('undetermined');
-  const [coords, setCoords] = useState<Coords | null>(null);
+/**
+ * Accès à la position partagée (mise à jour en continu par useLocationTracker).
+ * `refresh` force une lecture immédiate, `request` demande la permission.
+ */
+export function useLocation() {
+  const status = useLocationStore((s) => s.status);
+  const coords = useLocationStore((s) => s.coords);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async (): Promise<Coords | null> => {
+    const { setStatus, setPosition } = useLocationStore.getState();
     setLoading(true);
     try {
       if (!(await isLocationServiceEnabled())) {
         setStatus('servicesDisabled');
         return null;
       }
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       const next = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
-      setCoords(next);
+      setPosition(next, pos.coords.accuracy);
       return next;
     } catch {
-      return null;
+      return useLocationStore.getState().coords;
     } finally {
       setLoading(false);
     }
@@ -35,23 +35,11 @@ export function useLocation({ autoFetch = true }: { autoFetch?: boolean } = {}) 
 
   const request = useCallback(async () => {
     const next = await requestForegroundPermission();
-    setStatus(next);
+    // Le tracker démarre automatiquement quand le statut passe à « granted »
+    useLocationStore.getState().setStatus(next);
     if (next === 'granted') await refresh();
     return next;
   }, [refresh]);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const current = await readPermissionStatus();
-      if (cancelled) return;
-      setStatus(current);
-      if (current === 'granted' && autoFetch) await refresh();
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [autoFetch, refresh]);
 
   return { status, coords, loading, request, refresh, openSettings: () => Linking.openSettings() };
 }

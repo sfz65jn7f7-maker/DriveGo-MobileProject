@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { applyLanguage } from '@/i18n';
+import { applyLanguage, deviceLanguage } from '@/i18n';
 import type { Language } from '@/i18n';
 import type { EmergencyContact } from '@/types';
 
@@ -64,7 +64,8 @@ export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
       themeMode: 'system',
-      language: 'fr',
+      // Premier lancement : langue du téléphone (fr, ar ou en), sinon français
+      language: deviceLanguage(),
       currency: 'MAD',
       distanceUnit: 'km',
       notifications: { push: true, rides: true, messages: true, promotions: false, sound: true },

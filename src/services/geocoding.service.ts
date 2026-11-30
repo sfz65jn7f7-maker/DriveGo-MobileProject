@@ -47,8 +47,9 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   try {
     const res = await fetch(url, {
       signal: controller.signal,
-      // Nominatim demande d'identifier l'application (ignoré par les navigateurs)
-      headers: Platform.OS === 'web' ? undefined : { 'User-Agent': 'DriveGo/1.0 (app mobile étudiante)' },
+      // Nominatim demande d'identifier l'application (ignoré par les navigateurs).
+      // ASCII uniquement : Android (OkHttp) refuse un en-tête contenant « é » et la requête échoue.
+      headers: Platform.OS === 'web' ? undefined : { 'User-Agent': 'DriveGo/1.0 (student mobile app)' },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return (await res.json()) as T;
