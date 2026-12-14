@@ -14,7 +14,7 @@ import { RouteSummary } from '@/components/ride/RouteSummary';
 import { useRateRide, useRide } from '@/features/ride';
 import { useRideStore } from '@/store/ride.store';
 import { ROUTES } from '@/constants/routes';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 import { formatDistance, formatDuration, formatPrice } from '@/utils/format';
 
 const LABELS = ['', 'ride.rating1', 'ride.rating2', 'ride.rating3', 'ride.rating4', 'ride.rating5'];
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   hero: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xl },
-  check: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+  check: { width: 80, height: 80, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
   meta: { marginTop: spacing.sm },
   rate: { gap: spacing.md, marginTop: spacing.xl },
   footer: { gap: spacing.xs, paddingVertical: spacing.lg },

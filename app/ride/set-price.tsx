@@ -15,7 +15,7 @@ import { useCreateRide } from '@/features/ride';
 import { useSettingsStore } from '@/features/settings/settings.store';
 import { useRideStore } from '@/store/ride.store';
 import { ROUTES } from '@/constants/routes';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 import { formatDistance, formatDuration, formatPrice } from '@/utils/format';
 import { estimateMinutes, roadDistanceKm, suggestedPrice } from '@/utils/geo';
 
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   meta: { marginTop: spacing.md, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
   priceBlock: { gap: spacing.sm, marginVertical: spacing.xl },
-  warning: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: 12 },
+  warning: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderCurve: 'continuous' },
   label: { marginBottom: spacing.sm },
   payments: { flexDirection: 'row', gap: spacing.sm },
   submit: { marginVertical: spacing.lg },

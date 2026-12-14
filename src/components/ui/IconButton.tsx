@@ -1,14 +1,20 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, layout, shadows } from '@/theme';
+import { GlassSurface } from './GlassSurface';
+import { Icon } from './Icon';
+import type { IconName } from './Icon';
+import { useTheme, layout } from '@/theme';
 import type { Colors } from '@/theme';
 
 type Props = {
-  icon: React.ComponentProps<typeof Ionicons>['name'];
+  /** Ancienne icône Ionicons (en cours de migration vers `symbol`) */
+  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  /** Icône SF Symbols — à privilégier */
+  symbol?: IconName;
   onPress: () => void;
   accessibilityLabel: string;
-  /** "floating" : bouton rond sur fond surface avec ombre (par-dessus la carte) */
+  /** "floating" : bouton rond en verre par-dessus la carte */
   variant?: 'plain' | 'floating';
   size?: number;
   color?: keyof Colors;
@@ -18,35 +24,49 @@ type Props = {
 /** Zone tactile de 44×44 minimum, même si l'icône est plus petite. */
 export function IconButton({
   icon,
+  symbol,
   onPress,
   accessibilityLabel,
   variant = 'plain',
-  size = 24,
+  size,
   color = 'text',
   style,
 }: Props) {
   const { colors } = useTheme();
+  const glyph = symbol ? (
+    <Icon name={symbol} size={size ?? 20} color={colors[color]} weight="semibold" />
+  ) : icon ? (
+    <Ionicons name={icon} size={size ?? 24} color={colors[color]} />
+  ) : null;
+
+  if (variant === 'floating') {
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        style={({ pressed }) => [{ opacity: pressed ? 0.75 : 1 }, style]}
+      >
+        <GlassSurface interactive style={styles.floating}>
+          {glyph}
+        </GlassSurface>
+      </Pressable>
+    );
+  }
+
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [styles.touch, { opacity: pressed ? 0.7 : 1 }, style]}
+      style={({ pressed }) => [styles.touch, { opacity: pressed ? 0.6 : 1 }, style]}
     >
-      <View
-        style={[
-          variant === 'floating' && [
-            styles.floating,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-            shadows.sm,
-          ],
-        ]}
-      >
-        <Ionicons name={icon} size={size} color={colors[color]} />
-      </View>
+      <View>{glyph}</View>
     </Pressable>
   );
 }
+
+const FLOATING = 48;
 
 const styles = StyleSheet.create({
   touch: {
@@ -56,10 +76,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   floating: {
-    width: layout.touchTarget,
-    height: layout.touchTarget,
-    borderRadius: layout.touchTarget / 2,
-    borderWidth: StyleSheet.hairlineWidth,
+    width: FLOATING,
+    height: FLOATING,
+    borderRadius: FLOATING / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

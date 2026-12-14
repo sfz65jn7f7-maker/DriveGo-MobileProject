@@ -126,6 +126,6 @@ const styles = StyleSheet.create({
   section: { marginTop: spacing.xl, marginBottom: spacing.sm, marginHorizontal: spacing.xs },
   group: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   tx: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
-  txIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  txIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   amounts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg },
 });

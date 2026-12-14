@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
-import { useTheme, spacing } from '@/theme';
+import { useTheme, radius, spacing } from '@/theme';
 
 type Props = { from: string; to: string; fromDetail?: string; toDetail?: string; compact?: boolean };
 
@@ -11,7 +11,7 @@ export function RouteSummary({ from, to, fromDetail, toDetail, compact = false }
   return (
     <View style={styles.row}>
       <View style={styles.rail}>
-        <View style={[styles.dot, { backgroundColor: colors.primary }]} />
+        <View style={[styles.dot, { backgroundColor: colors.text }]} />
         <View style={[styles.line, { backgroundColor: colors.border }]} />
         <View style={[styles.dot, styles.square, { backgroundColor: colors.text }]} />
       </View>
@@ -32,8 +32,8 @@ export function RouteSummary({ from, to, fromDetail, toDetail, compact = false }
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.md },
   rail: { alignItems: 'center', paddingVertical: 6 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  square: { borderRadius: 2 },
-  line: { width: 2, flex: 1, marginVertical: 4 },
+  dot: { width: 8, height: 8, borderRadius: radius.pill },
+  square: { borderRadius: 1 },
+  line: { width: 1.5, flex: 1, marginVertical: 4 },
   texts: { flex: 1, gap: spacing.md },
 });

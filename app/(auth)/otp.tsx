@@ -22,7 +22,7 @@ export default function Otp() {
 
   const verify = async () => {
     setLoading(true);
-    const ok = await authService.verifyOtp(code);
+    const ok = await authService.verifyOtp(phone, code);
     setLoading(false);
     if (ok) router.push(ROUTES.auth.chooseRole);
     else setError(t('auth.errors.invalidOtp'));
@@ -48,7 +48,7 @@ export default function Otp() {
         leftIcon="keypad-outline"
       />
       <Button label={t('auth.verify')} onPress={verify} loading={loading} disabled={code.length < 6} />
-      <Button label={t('auth.resend')} variant="ghost" onPress={() => undefined} />
+      <Button label={t('auth.resend')} variant="ghost" onPress={() => void authService.resendRegistrationCode(phone).catch(() => setError(t('auth.errors.generic')))} />
     </Screen>
   );
 }

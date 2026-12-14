@@ -91,7 +91,9 @@
       "generic": "تعذّرت العملية. أعد المحاولة.",
       "passwordMismatch": "كلمتا المرور غير متطابقتين",
       "required": "حقل إلزامي",
-      "samePassword": "اختر كلمة مرور مختلفة عن الحالية"
+      "samePassword": "اختر كلمة مرور مختلفة عن الحالية",
+      "phoneTaken": "يوجد حساب بهذا الرقم بالفعل",
+      "invalidCredentials": "رقم الهاتف أو كلمة المرور غير صحيحة"
     }
   },
   "roles": {
@@ -113,6 +115,9 @@
   },
   "home": {
     "whereTo": "إلى أين؟",
+    "greetingMorning": "صباح الخير، {{name}}",
+    "greetingAfternoon": "مساء الخير، {{name}}",
+    "greetingEvening": "مساء الخير، {{name}}",
     "recenter": "العودة إلى موقعي",
     "permissionTitle": "الموقع معطّل",
     "permissionMessage": "فعّل الموقع لرؤية السائقين حولك.",

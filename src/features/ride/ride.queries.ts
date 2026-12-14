@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { config } from '@/constants/config';
 import { rideService } from '@/services/ride.service';
 import { geocodingService } from '@/services/geocoding.service';
 import type { Coords, DriverOffer, Place } from '@/types';
@@ -41,6 +42,8 @@ export const useRideOffers = (rideId: string) =>
     queryKey: ['rides', rideId, 'offers'],
     queryFn: () => rideService.getOffers(rideId),
     enabled: !!rideId,
+    // Les chauffeurs répondent au fil de l'eau : relecture régulière tant que l'écran est ouvert.
+    refetchInterval: config.useMocks ? false : 3000,
   });
 
 export const useCreateRide = () =>

@@ -5,7 +5,7 @@ import { AppText } from '@/components/ui/AppText';
 import { IconButton } from '@/components/ui/IconButton';
 import { useUnreadCount } from '@/features/notifications';
 import { ROUTES } from '@/constants/routes';
-import { useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
 /** Cloche flottante avec pastille du nombre de notifications non lues. */
 export function NotificationBell() {
@@ -16,14 +16,14 @@ export function NotificationBell() {
   return (
     <View>
       <IconButton
-        icon="notifications-outline"
+        symbol="bell"
         variant="floating"
         accessibilityLabel={unread ? t('notifications.unreadA11y', { count: unread }) : t('screens.notifications')}
         onPress={() => router.push(ROUTES.notifications)}
       />
       {unread > 0 ? (
-        <View style={[styles.badge, { backgroundColor: colors.danger, borderColor: colors.surface }]} pointerEvents="none">
-          <AppText variant="caption" color="onDanger" style={styles.count} maxFontSizeMultiplier={1}>
+        <View style={[styles.badge, { backgroundColor: colors.danger, borderColor: colors.background }]} pointerEvents="none">
+          <AppText variant="micro" color="onDanger" maxFontSizeMultiplier={1}>
             {unread > 9 ? '9+' : unread}
           </AppText>
         </View>
@@ -39,11 +39,10 @@ const styles = StyleSheet.create({
     end: 0,
     minWidth: 18,
     height: 18,
-    paddingHorizontal: 4,
-    borderRadius: 9,
+    paddingHorizontal: spacing.xs,
+    borderRadius: radius.pill,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  count: { fontSize: 10, lineHeight: 12, fontWeight: '700' },
 });

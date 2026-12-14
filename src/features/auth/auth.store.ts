@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { secureStorage } from '@/services/storage';
+import { authService } from '@/services/auth.service';
 import { queryClient } from '@/services/queryClient';
 import { useRideStore } from '@/store/ride.store';
 import { usePlacesStore } from '@/store/places.store';
@@ -39,7 +40,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         secureStorage.get(TOKEN_KEY),
         secureStorage.get(USER_KEY),
       ]);
-      if (token && raw) {
+      // Mode Supabase : l'utilisateur mémorisé n'est valable que si la session Supabase l'est aussi.
+      if (token && raw && (await authService.hasSession())) {
         const user = JSON.parse(raw) as User;
         set({ user, token, activeRole: user.role });
       }
@@ -57,6 +59,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
+    await authService.signOut().catch(() => undefined);
     await secureStorage.remove(TOKEN_KEY);
     await secureStorage.remove(USER_KEY);
     // Données liées au compte : le prochain utilisateur ne doit voir ni la course, ni les lieux, ni le cache

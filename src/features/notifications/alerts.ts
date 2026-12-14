@@ -1,26 +1,25 @@
-import { AppState, Platform, Vibration } from 'react-native';
+import { AppState, Vibration } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance, AndroidNotificationVisibility, SchedulableTriggerInputTypes } from 'expo-notifications';
+import { SchedulableTriggerInputTypes } from 'expo-notifications';
 import { useSettingsStore } from '@/features/settings/settings.store';
 import { notificationService } from '@/services/notification.service';
 import { queryClient } from '@/services/queryClient';
 import { useAlertStore } from './alert.store';
-import { playAlertSound } from './sound';
 
 export type AlertKind = 'ride' | 'message' | 'request';
 
-/** Un canal Android par type : l'utilisateur peut régler chacun dans les réglages du téléphone. */
-const CHANNELS: Record<AlertKind, { id: string; name: string; vibration: number[] }> = {
-  ride: { id: 'rides', name: 'Courses', vibration: [0, 250, 150, 250] },
-  request: { id: 'requests', name: 'Nouvelles demandes', vibration: [0, 400, 200, 400, 200, 400] },
-  message: { id: 'messages', name: 'Messages', vibration: [0, 200] },
+/** Vibration jouée avec la bannière in-app, selon le type d'alerte. */
+const VIBRATION: Record<AlertKind, number[]> = {
+  ride: [0, 250, 150, 250],
+  request: [0, 400, 200, 400, 200, 400],
+  message: [0, 200],
 };
 
 let ready = false;
 
-/** À appeler une fois au démarrage : comportement en premier plan + canaux Android. */
+/** À appeler une fois au démarrage : comportement des notifications quand l'app est ouverte. */
 export async function setupNotifications() {
-  if (ready || Platform.OS === 'web') return;
+  if (ready) return;
   ready = true;
   Notifications.setNotificationHandler({
     handleNotification: async (notification) => {
@@ -35,19 +34,6 @@ export async function setupNotifications() {
       };
     },
   });
-  if (Platform.OS === 'android') {
-    await Promise.all(
-      Object.values(CHANNELS).map((c) =>
-        Notifications.setNotificationChannelAsync(c.id, {
-          name: c.name,
-          importance: AndroidImportance.MAX,
-          sound: 'default',
-          vibrationPattern: c.vibration,
-          lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
-        }),
-      ),
-    );
-  }
 }
 
 async function hasPermission() {
@@ -96,18 +82,7 @@ export async function notify({ kind, title, body, url, silent }: AlertInput) {
 
   if (foreground) {
     useAlertStore.getState().show({ kind, title, body, url });
-    if (notifications.sound) {
-      if (Platform.OS === 'web') playAlertSound(kind);
-      else Vibration.vibrate(CHANNELS[kind].vibration);
-    }
-  }
-
-  if (Platform.OS === 'web') {
-    // Onglet en arrière-plan : notification du navigateur si elle a été autorisée
-    if (!foreground && notifications.push && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      new Notification(title, { body });
-    }
-    return;
+    if (notifications.sound) Vibration.vibrate(VIBRATION[kind]);
   }
 
   if (!notifications.push) return;
@@ -115,7 +90,7 @@ export async function notify({ kind, title, body, url, silent }: AlertInput) {
   try {
     await Notifications.scheduleNotificationAsync({
       content: { title, body, sound: notifications.sound ? 'default' : undefined, data: { url, inApp: foreground } },
-      trigger: Platform.OS === 'android' ? { channelId: CHANNELS[kind].id } : null,
+      trigger: null,
     });
   } catch {
     // Notification système indisponible : la bannière in-app a déjà prévenu l'utilisateur.
@@ -129,7 +104,7 @@ export async function notify({ kind, title, body, url, silent }: AlertInput) {
  * Renvoie l'identifiant à annuler au retour dans l'app, ou null si rien n'a été programmé.
  */
 export async function scheduleAlert({ kind, title, body, url }: Omit<AlertInput, 'silent'>, seconds: number) {
-  if (Platform.OS === 'web' || !isEnabled(kind)) return null;
+  if (!isEnabled(kind)) return null;
   const { notifications } = useSettingsStore.getState();
   if (!notifications.push) return null;
   try {
@@ -140,7 +115,6 @@ export async function scheduleAlert({ kind, title, body, url }: Omit<AlertInput,
       trigger: {
         type: SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: Math.max(1, Math.round(seconds)),
-        channelId: CHANNELS[kind].id,
       },
     });
   } catch {
@@ -150,6 +124,5 @@ export async function scheduleAlert({ kind, title, body, url }: Omit<AlertInput,
 
 /** Annule une notification programmée (sans effet si elle a déjà été affichée). */
 export function cancelScheduledAlert(id: string) {
-  if (Platform.OS === 'web') return;
   void Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined);
 }

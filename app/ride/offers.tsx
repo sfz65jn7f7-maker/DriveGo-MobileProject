@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Animated, FlatList, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
@@ -15,28 +17,28 @@ import { notify } from '@/features/notifications';
 import { useRideStore } from '@/store/ride.store';
 import { useUiStore } from '@/store/ui.store';
 import { ROUTES } from '@/constants/routes';
-import { spacing, useTheme } from '@/theme';
+import { duration, radius, spacing, useTheme } from '@/theme';
 import type { DriverOffer } from '@/types';
 import { ask } from '@/utils/dialog';
 import { formatPrice } from '@/utils/format';
 
+const pulseLoop = {
+  animationDuration: duration.loop - 500,
+  animationIterationCount: 'infinite',
+  animationDirection: 'alternate',
+  animationTimingFunction: 'ease-in-out',
+} as const;
+const pulseScale = { ...pulseLoop, animationName: { from: { transform: [{ scale: 0.6 }] }, to: { transform: [{ scale: 1 }] } } };
+const pulseFade = { ...pulseLoop, animationName: { from: { opacity: 0.4 }, to: { opacity: 1 } } };
+
 /** Cercle qui pulse pendant la recherche de chauffeurs. */
 function SearchingPulse() {
   const { colors } = useTheme();
-  const [scale] = useState(() => new Animated.Value(0.6));
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(scale, { toValue: 1, duration: 900, useNativeDriver: true }),
-        Animated.timing(scale, { toValue: 0.6, duration: 900, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [scale]);
+  // Mouvement réduit : la pulsation devient un simple fondu.
+  const reduced = useReducedMotion();
   return (
     <View style={styles.pulseBox}>
-      <Animated.View style={[styles.pulse, { backgroundColor: `${colors.primary}33`, transform: [{ scale }] }]} />
+      <Animated.View style={[styles.pulse, { backgroundColor: `${colors.primary}33` }, reduced ? pulseFade : pulseScale]} />
       <View style={[styles.pulseCore, { backgroundColor: colors.primary }]}>
         <Ionicons name="car-sport" size={28} color={colors.onPrimary} />
       </View>
@@ -51,7 +53,7 @@ export default function OffersScreen() {
   const proposedPrice = useRideStore((s) => s.proposedPrice);
   const setAcceptedOffer = useRideStore((s) => s.setAcceptedOffer);
   const reset = useRideStore((s) => s.reset);
-  const { data: offers, isLoading, isError, refetch, isRefetching } = useRideOffers(rideId ?? '');
+  const { data: offers, isLoading, isError, refetch } = useRideOffers(rideId ?? '');
   const accept = useAcceptOffer();
   const cancel = useCancelRide();
 
@@ -81,6 +83,8 @@ export default function OffersScreen() {
 
   const onAccept = async (offer: DriverOffer) => {
     await accept.mutateAsync({ rideId, offer });
+    // Moment rare et voulu : confirmation tactile de la course réservée.
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setAcceptedOffer(offer);
     useRideStore.getState().setStage('tracking');
     router.replace(ROUTES.ride.tracking);
@@ -105,7 +109,8 @@ export default function OffersScreen() {
 
       {isError ? (
         <ErrorView onRetry={refetch} />
-      ) : isLoading || isRefetching ? (
+      ) : isLoading || !offers?.length ? (
+        // Tant qu'aucun chauffeur n'a répondu, la recherche continue (les offres sont relues régulièrement)
         <View style={styles.searching}>
           <SearchingPulse />
           <AppText variant="subheading">{t('ride.searchingDrivers')}</AppText>
@@ -144,8 +149,8 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   searching: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   pulseBox: { width: 140, height: 140, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  pulse: { position: 'absolute', width: 140, height: 140, borderRadius: 70 },
-  pulseCore: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
+  pulse: { position: 'absolute', width: 140, height: 140, borderRadius: radius.pill },
+  pulseCore: { width: 64, height: 64, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   list: { gap: spacing.md, paddingBottom: spacing.lg },
   item: { gap: spacing.xs },
   footer: { gap: spacing.xs, paddingVertical: spacing.md },

@@ -4,10 +4,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useTranslation } from 'react-i18next';
 import { fontSize, fontWeight, spacing } from '@/theme';
 
-/** Mêmes valeurs que le splash natif (app.json › expo-splash-screen) : la transition est invisible. */
-const BACKGROUND = '#FFFFFF';
+/** Mêmes valeurs que le splash natif (app.json › expo-splash-screen, fond noir) : la transition est invisible. */
+const BACKGROUND = '#000000';
 const LOGO_SIZE = 200;
-const BRAND = '#1B6098';
+const TITLE = '#FFFFFF';
 
 /** Durée minimale d'affichage, pour que l'animation ait le temps de se jouer. */
 const MIN_DURATION_MS = 2000;
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     fontSize: fontSize.xxl,
     fontWeight: fontWeight.bold,
-    color: BRAND,
+    color: TITLE,
     letterSpacing: 0.5,
   },
 });

@@ -1,4 +1,3 @@
-import { Platform } from 'react-native';
 import type { Coords, Place } from '@/types';
 
 /**
@@ -48,8 +47,8 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
     const res = await fetch(url, {
       signal: controller.signal,
       // Nominatim demande d'identifier l'application (ignoré par les navigateurs).
-      // ASCII uniquement : Android (OkHttp) refuse un en-tête contenant « é » et la requête échoue.
-      headers: Platform.OS === 'web' ? undefined : { 'User-Agent': 'DriveGo/1.0 (student mobile app)' },
+      // En-tête ASCII uniquement, exigé par la politique d'usage de Nominatim.
+      headers: { 'User-Agent': 'DriveGo/1.0 (student mobile app)' },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return (await res.json()) as T;

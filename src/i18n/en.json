@@ -91,7 +91,9 @@
       "generic": "Something went wrong. Try again.",
       "passwordMismatch": "Passwords do not match",
       "required": "Required field",
-      "samePassword": "Choose a password different from the current one"
+      "samePassword": "Choose a password different from the current one",
+      "phoneTaken": "An account already exists with this number",
+      "invalidCredentials": "Wrong phone number or password"
     }
   },
   "roles": {
@@ -113,6 +115,9 @@
   },
   "home": {
     "whereTo": "Where to?",
+    "greetingMorning": "Good morning, {{name}}",
+    "greetingAfternoon": "Good afternoon, {{name}}",
+    "greetingEvening": "Good evening, {{name}}",
     "recenter": "Recenter on my location",
     "permissionTitle": "Location is off",
     "permissionMessage": "Turn on location to see drivers around you.",

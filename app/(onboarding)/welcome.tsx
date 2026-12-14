@@ -93,6 +93,6 @@ const styles = StyleSheet.create({
   iconWrap: { width: 160, height: 160, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
   center: { textAlign: 'center' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, marginVertical: spacing.lg },
-  dot: { height: 8, borderRadius: 4 },
+  dot: { height: 8, borderRadius: radius.pill },
   footer: { gap: spacing.sm, paddingBottom: spacing.lg },
 });

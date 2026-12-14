@@ -1,4 +1,4 @@
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -15,10 +15,6 @@ export default function NotificationSettings() {
   const set = useSettingsStore((s) => s.setNotification);
 
   const test = async () => {
-    // Web : demande l'autorisation du navigateur au premier essai
-    if (Platform.OS === 'web' && typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      await Notification.requestPermission();
-    }
     await notify({ kind: 'ride', title: t('alerts.driverArrivedTitle'), body: t('alerts.testBody') });
   };
 

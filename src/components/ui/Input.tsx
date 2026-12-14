@@ -87,6 +87,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.lg,
+    borderCurve: 'continuous',
     borderWidth: 1,
   },
   input: { flex: 1, fontSize: fontSize.md, paddingVertical: spacing.md },

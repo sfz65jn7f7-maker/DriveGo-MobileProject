@@ -1,26 +1,30 @@
 import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Marker } from 'react-native-maps';
-import { useTheme, shadows } from '@/theme';
+import { useTheme, radius, shadows } from '@/theme';
 import type { Coords } from '@/types';
 
 type Props = { coordinate: Coords; kind: 'pickup' | 'destination'; title?: string };
 
-/** Point de départ (rond) ou d'arrivée (carré), comme dans les applis VTC. */
+/**
+ * Départ (rond) et arrivée (carré), monochromes comme le tracé :
+ * forme pleine couleur du texte, cœur couleur du fond — lisible sur la carte claire ou sombre.
+ */
 export const PlaceMarker = memo(function PlaceMarker({ coordinate, kind, title }: Props) {
   const { colors } = useTheme();
-  const color = kind === 'pickup' ? colors.primary : colors.text;
+  const square = kind === 'destination';
   return (
     <Marker coordinate={coordinate} title={title} tracksViewChanges={false} anchor={{ x: 0.5, y: 0.5 }}>
-      <View style={[styles.outer, { backgroundColor: colors.surfaceElevated }, shadows.sm]}>
-        <View style={[styles.inner, { backgroundColor: color }, kind === 'destination' && styles.square]} />
+      <View style={[styles.outer, square && styles.outerSquare, { backgroundColor: colors.text }, shadows.md]}>
+        <View style={[styles.inner, square && styles.innerSquare, { backgroundColor: colors.background }]} />
       </View>
     </Marker>
   );
 });
 
 const styles = StyleSheet.create({
-  outer: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  inner: { width: 12, height: 12, borderRadius: 6 },
-  square: { borderRadius: 2 },
+  outer: { width: 20, height: 20, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  outerSquare: { borderRadius: 4 },
+  inner: { width: 7, height: 7, borderRadius: radius.pill },
+  innerSquare: { borderRadius: 1 },
 });

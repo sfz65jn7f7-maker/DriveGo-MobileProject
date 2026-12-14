@@ -1,10 +1,10 @@
 import { forwardRef } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
-import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
+import MapView from 'react-native-maps';
 import type { Region } from 'react-native-maps';
 import { DEFAULT_REGION } from '@/constants/config';
-import { darkMapStyle, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 
 type Props = {
   initialRegion?: Region;
@@ -15,7 +15,7 @@ type Props = {
   onPanDrag?: () => void;
 };
 
-/** Carte unique de l'appli : style sombre automatique en mode sombre. */
+/** Carte unique de l'appli (Apple Plans) : sombre ou claire selon le thème de l'appli. */
 export const AppMap = forwardRef<MapView, Props>(function AppMap(
   { initialRegion = DEFAULT_REGION, showsUserLocation = true, style, children, onPanDrag },
   ref,
@@ -25,8 +25,11 @@ export const AppMap = forwardRef<MapView, Props>(function AppMap(
     <MapView
       ref={ref}
       style={[styles.map, style]}
-      provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
-      customMapStyle={isDark ? darkMapStyle : undefined}
+      // Apple Plans : suit le thème de l'appli, pas celui du téléphone ; rendu atténué, plus premium
+      userInterfaceStyle={isDark ? 'dark' : 'light'}
+      mapType="mutedStandard"
+      showsPointsOfInterests={false}
+      showsCompass={false}
       initialRegion={initialRegion}
       showsUserLocation={showsUserLocation}
       showsMyLocationButton={false}

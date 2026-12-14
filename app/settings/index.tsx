@@ -7,7 +7,7 @@ import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useLogout } from '@/features/auth/useLogout';
 import { useLocation } from '@/features/location/useLocation';
-import { SettingsRow, SettingsSection, SettingsSwitch } from '@/features/settings/components';
+import { SettingsPicker, SettingsRow, SettingsSection, SettingsSwitch } from '@/features/settings/components';
 import { useSettingsStore } from '@/features/settings/settings.store';
 import type { NavigationApp } from '@/features/settings/settings.store';
 import { ROUTES } from '@/constants/routes';
@@ -40,8 +40,6 @@ export default function SettingsScreen() {
   const navLabel = (app: NavigationApp) =>
     app === 'builtin' ? t('settings.navBuiltin') : app === 'google' ? 'Google Maps' : 'Waze';
   const comingSoon = () => Alert.alert(t('common.comingSoon'));
-
-  const cycle = <T,>(list: T[], current: T): T => list[(list.indexOf(current) + 1) % list.length];
 
   return (
     <Screen scroll>
@@ -90,11 +88,15 @@ export default function SettingsScreen() {
 
       <SettingsSection title={t('settings.sections.payment')}>
         <SettingsRow icon="card-outline" label={t('settings.paymentMethods')} onPress={() => router.push(ROUTES.wallet)} />
-        <SettingsRow
+        <SettingsPicker
           icon="wallet-outline"
           label={t('settings.defaultPayment')}
-          value={defaultPayment === 'cash' ? t('settings.paymentCash') : t('settings.paymentCard')}
-          onPress={() => setDefaultPayment(defaultPayment === 'cash' ? 'card' : 'cash')}
+          value={defaultPayment}
+          options={[
+            { value: 'cash', label: t('settings.paymentCash') },
+            { value: 'card', label: t('settings.paymentCard') },
+          ]}
+          onChange={setDefaultPayment}
         />
       </SettingsSection>
 
@@ -111,11 +113,12 @@ export default function SettingsScreen() {
 
       {role === 'driver' ? (
         <SettingsSection title={t('settings.sections.driver')}>
-          <SettingsRow
+          <SettingsPicker
             icon="resize-outline"
             label={t('settings.maxDistance')}
-            value={`${driverPrefs.maxDistanceKm} km`}
-            onPress={() => setDriverPref('maxDistanceKm', cycle(DISTANCES, driverPrefs.maxDistanceKm))}
+            value={driverPrefs.maxDistanceKm}
+            options={DISTANCES.map((km) => ({ value: km, label: `${km} km` }))}
+            onChange={(km) => setDriverPref('maxDistanceKm', km)}
           />
           <SettingsSwitch
             icon="volume-high-outline"
@@ -123,11 +126,12 @@ export default function SettingsScreen() {
             value={driverPrefs.alertSound}
             onValueChange={(v) => setDriverPref('alertSound', v)}
           />
-          <SettingsRow
+          <SettingsPicker
             icon="map-outline"
             label={t('settings.defaultNavigation')}
-            value={navLabel(driverPrefs.navigationApp)}
-            onPress={() => setDriverPref('navigationApp', cycle(NAV_APPS, driverPrefs.navigationApp))}
+            value={driverPrefs.navigationApp}
+            options={NAV_APPS.map((app) => ({ value: app, label: navLabel(app) }))}
+            onChange={(app) => setDriverPref('navigationApp', app)}
           />
           <SettingsRow icon="document-text-outline" label={t('profile.documents')} onPress={() => router.push(ROUTES.driver.documents)} />
         </SettingsSection>

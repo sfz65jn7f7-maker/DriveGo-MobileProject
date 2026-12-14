@@ -9,7 +9,7 @@ import { ErrorView } from '@/components/common/ErrorView';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { useEarnings } from '@/features/driver';
-import { radius, spacing, useTheme } from '@/theme';
+import { layout, radius, spacing, useTheme } from '@/theme';
 import { formatWeekday } from '@/utils/date';
 import { formatPrice } from '@/utils/format';
 
@@ -108,7 +108,7 @@ export default function EarningsScreen() {
 }
 
 const styles = StyleSheet.create({
-  padded: { paddingHorizontal: 20 },
+  padded: { paddingHorizontal: layout.screenPadding },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
   total: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xl },
   stats: { flexDirection: 'row', gap: spacing.md },

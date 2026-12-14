@@ -1,20 +1,19 @@
-import { Platform } from 'react-native';
-import { useTheme, fontSize } from '@/theme';
+import { StyleSheet } from 'react-native';
+import { fonts, useTheme } from '@/theme';
 
-/** Options communes aux barres d'onglets (passager et chauffeur). */
+/** Options communes aux barres d'onglets (passager et chauffeur) : barre sombre, monochrome. */
 export function useTabScreenOptions() {
   const { colors } = useTheme();
   return {
     headerShown: false,
-    tabBarActiveTintColor: colors.primary,
+    tabBarActiveTintColor: colors.text,
     tabBarInactiveTintColor: colors.textSecondary,
     tabBarAllowFontScaling: false, // équivalent de maxFontSizeMultiplier pour les onglets
-    tabBarLabelStyle: { fontSize: fontSize.xs, fontWeight: '500' as const },
+    tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.medium, letterSpacing: 0.1 },
     tabBarStyle: {
-      backgroundColor: colors.surface,
+      backgroundColor: colors.background,
       borderTopColor: colors.border,
-      // Web : réserver assez de hauteur aux icônes et aux libellés.
-      ...(Platform.OS === 'web' ? { height: 80, paddingTop: 6, paddingBottom: 8 } : {}),
+      borderTopWidth: StyleSheet.hairlineWidth,
     },
   };
 }

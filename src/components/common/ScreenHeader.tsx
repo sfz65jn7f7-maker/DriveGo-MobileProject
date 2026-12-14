@@ -36,7 +36,7 @@ export function ScreenHeader({ title, showBack = true, showAvatar = false, right
           style={styles.back}
         />
       ) : null}
-      <AppText variant="heading" numberOfLines={1} style={styles.title}>
+      <AppText variant="screenTitle" numberOfLines={1} style={styles.title}>
         {title}
       </AppText>
       <View style={styles.right}>
@@ -55,6 +55,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   back: { marginStart: -spacing.sm },
-  title: { flex: 1, fontSize: 22 },
+  title: { flex: 1 },
   right: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });

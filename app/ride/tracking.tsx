@@ -11,6 +11,7 @@ import { ReasonModal } from '@/components/ride/ReasonModal';
 import { RideMap } from '@/components/ride/RideMap';
 import { RideStatusSheet } from '@/components/ride/RideStatusSheet';
 import { APPROACH_MS, useCancelRide, useRouteSimulation } from '@/features/ride';
+import { rideService } from '@/services/ride.service';
 import { useRideStore } from '@/store/ride.store';
 import { ROUTES } from '@/constants/routes';
 import { radius, spacing, useTheme } from '@/theme';
@@ -55,6 +56,7 @@ export default function TrackingScreen() {
   const eta = Math.max(1, Math.ceil(offer.etaMinutes * (1 - progress)));
 
   const startRide = () => {
+    void rideService.setStatus(rideId, 'in_progress');
     setStage('in-progress');
     router.replace(ROUTES.ride.inProgress);
   };

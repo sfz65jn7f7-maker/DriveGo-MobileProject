@@ -1,8 +1,7 @@
-import { Alert, Platform } from 'react-native';
+import { Alert } from 'react-native';
 
-/** Confirmation compatible mobile (Alert) et web (window.confirm). */
+/** Confirmation native (Alert iOS) : renvoie true si l'utilisateur confirme. */
 export function ask(title: string, message: string, confirmLabel: string, cancelLabel: string): Promise<boolean> {
-  if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${title}\n\n${message}`));
   return new Promise((resolve) =>
     Alert.alert(
       title,
@@ -16,11 +15,7 @@ export function ask(title: string, message: string, confirmLabel: string, cancel
   );
 }
 
-/** Message d'information (Alert.alert ne fait rien sur le web). */
+/** Message d'information (Alert iOS). */
 export function notify(title: string, message?: string) {
-  if (Platform.OS === 'web') {
-    window.alert(message ? `${title}\n\n${message}` : title);
-    return;
-  }
   Alert.alert(title, message);
 }

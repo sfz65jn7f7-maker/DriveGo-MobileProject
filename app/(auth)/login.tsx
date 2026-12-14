@@ -13,7 +13,7 @@ import { Logo } from '@/components/brand/Logo';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { loginSchema } from '@/features/auth/schemas';
 import type { LoginForm } from '@/features/auth/schemas';
-import { authService } from '@/services/auth.service';
+import { AuthError, authService } from '@/services/auth.service';
 import { ROUTES } from '@/constants/routes';
 import { layout, spacing } from '@/theme';
 
@@ -36,8 +36,8 @@ export default function Login() {
       const session = await promise;
       await login(session.user, session.token);
       router.replace(ROUTES.index);
-    } catch {
-      setError(t('auth.errors.generic'));
+    } catch (e) {
+      setError(t(e instanceof AuthError && e.code === 'invalidCredentials' ? 'auth.errors.invalidCredentials' : 'auth.errors.generic'));
     } finally {
       setLoading(false);
     }

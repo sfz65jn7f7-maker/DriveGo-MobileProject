@@ -1,14 +1,22 @@
-import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, SlideInUp, SlideOutUp, useReducedMotion } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { useAlertStore } from '@/features/notifications/alert.store';
-import { layout, radius, shadows, spacing, useTheme } from '@/theme';
+import { duration, easing, layout, radius, shadows, spacing, useTheme } from '@/theme';
 
 const ICONS = { ride: 'car-sport', request: 'flash', message: 'chatbubble-ellipses' } as const;
 const DURATION_MS = 4500;
+
+// Entre et sort par le haut ; sortie ~20 % plus rapide que l'entrée.
+const ENTER = SlideInUp.duration(duration.base + 50).easing(easing.out);
+const EXIT = SlideOutUp.duration(duration.base).easing(easing.out);
+// Mouvement réduit : simple fondu.
+const ENTER_REDUCED = FadeIn.duration(duration.base);
+const EXIT_REDUCED = FadeOut.duration(duration.base);
 
 /** Bannière qui descend du haut de l'écran (style notification iOS), fermeture auto ou au toucher. */
 export function InAppAlert() {
@@ -17,16 +25,13 @@ export function InAppAlert() {
   const insets = useSafeAreaInsets();
   const alert = useAlertStore((s) => s.current);
   const hide = useAlertStore((s) => s.hide);
-  const [y] = useState(() => new Animated.Value(-200));
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     if (!alert) return;
-    Animated.spring(y, { toValue: 0, useNativeDriver: true, bounciness: 6 }).start();
-    const id = setTimeout(() => {
-      Animated.timing(y, { toValue: -200, duration: 250, useNativeDriver: true }).start(() => hide());
-    }, DURATION_MS);
+    const id = setTimeout(hide, DURATION_MS);
     return () => clearTimeout(id);
-  }, [alert, y, hide]);
+  }, [alert, hide]);
 
   if (!alert) return null;
 
@@ -38,8 +43,11 @@ export function InAppAlert() {
 
   return (
     <Animated.View
+      key={alert.id}
+      entering={reduced ? ENTER_REDUCED : ENTER}
+      exiting={reduced ? EXIT_REDUCED : EXIT}
       pointerEvents="box-none"
-      style={[styles.wrapper, { top: insets.top + spacing.sm, transform: [{ translateY: y }] }]}
+      style={[styles.wrapper, { top: insets.top + spacing.sm }]}
     >
       <Pressable
         onPress={onPress}
@@ -67,11 +75,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radius.lg,
+    borderCurve: 'continuous',
     borderWidth: StyleSheet.hairlineWidth,
     maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
     width: '100%',
   },
-  icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   texts: { flex: 1 },
 });

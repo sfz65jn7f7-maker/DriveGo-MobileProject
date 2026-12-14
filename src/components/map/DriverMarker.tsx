@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Marker } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
-import { useTheme, shadows } from '@/theme';
+import { useTheme, radius, shadows } from '@/theme';
 import type { Coords } from '@/types';
 
 type Props = { coordinate: Coords; title?: string };
@@ -20,5 +20,5 @@ export const DriverMarker = memo(function DriverMarker({ coordinate, title }: Pr
 });
 
 const styles = StyleSheet.create({
-  bubble: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  bubble: { width: 34, height: 34, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

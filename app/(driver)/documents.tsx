@@ -11,7 +11,7 @@ import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { useDocuments, useUploadDocument } from '@/features/driver';
 import { useAuthStore } from '@/features/auth/auth.store';
-import { layout, spacing, useTheme } from '@/theme';
+import { layout, radius, spacing, useTheme } from '@/theme';
 import type { DocumentStatus, DocumentType } from '@/types';
 import { notify } from '@/utils/dialog';
 import { formatDateTime } from '@/utils/format';
@@ -113,10 +113,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   padded: { paddingHorizontal: layout.screenPadding },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
-  track: { height: 6, borderRadius: 3, overflow: 'hidden', marginVertical: spacing.sm },
-  fill: { height: 6, borderRadius: 3 },
+  track: { height: 6, borderRadius: radius.pill, overflow: 'hidden', marginVertical: spacing.sm },
+  fill: { height: 6, borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   action: { marginTop: spacing.md },
   section: { marginTop: spacing.md, marginHorizontal: spacing.xs },
 });

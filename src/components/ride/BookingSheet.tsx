@@ -1,27 +1,29 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { Keyboard, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { ComponentRef } from 'react';
 import BottomSheet, { BottomSheetFlatList, BottomSheetTextInput, BottomSheetView } from '@gorhom/bottom-sheet';
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
-import { IconButton } from '@/components/ui/IconButton';
+import { Icon } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import { ErrorView } from '@/components/common/ErrorView';
 import { PriceInput } from '@/components/ride/PriceInput';
 import { RouteSummary } from '@/components/ride/RouteSummary';
 import { useCreateRide, usePlaceSearch, useReverseGeocode } from '@/features/ride';
+import { useAuthStore } from '@/features/auth/auth.store';
 import { useLocation } from '@/features/location/useLocation';
 import { useSettingsStore } from '@/features/settings/settings.store';
 import { useDebounce } from '@/hooks/useDebounce';
 import { usePlacesStore } from '@/store/places.store';
 import { useRideStore } from '@/store/ride.store';
 import { ROUTES } from '@/constants/routes';
-import { fontSize, layout, radius, spacing, useTheme } from '@/theme';
+import { fonts, fontSize, layout, pressScale, radius, shadows, spacing, useTheme } from '@/theme';
+import type { Colors } from '@/theme';
 import type { Coords, Place } from '@/types';
 import { formatDistance, formatDuration, formatPrice } from '@/utils/format';
 import { distanceKm, estimateMinutes, roadDistanceKm, suggestedPrice } from '@/utils/geo';
@@ -51,11 +53,8 @@ const HANDLE_HEIGHT = 24;
 
 const CURRENT_ID = 'current';
 
-/**
- * Champ de saisie du panneau : celui de la bibliothèque sur mobile (le panneau suit le clavier),
- * un champ classique sur le web (celui de la bibliothèque y plante à la perte du focus).
- */
-const SheetInput = (Platform.OS === 'web' ? TextInput : BottomSheetTextInput) as typeof TextInput;
+/** Champ de saisie du panneau : celui de la bibliothèque, pour que le panneau suive le clavier. */
+const SheetInput = BottomSheetTextInput as unknown as typeof TextInput;
 const INDEX = { collapsed: 0, half: 1, full: 2 } as const;
 
 /**
@@ -86,6 +85,8 @@ export const BookingSheet = forwardRef<BookingSheetHandle, Props>(function Booki
   const setDestination = useRideStore((s) => s.setDestination);
   const recent = usePlacesStore((s) => s.recent);
   const addRecent = usePlacesStore((s) => s.addRecent);
+  const userName = useAuthStore((s) => s.user?.name);
+  const greeting = userName ? t(greetingKey(new Date().getHours()), { name: userName.split(' ')[0] }) : null;
 
   // Hauteur repliée = hauteur réelle du contenu au repos (mesurée), 160 en attendant la mesure
   const [collapsedHeight, setCollapsedHeight] = useState(160);
@@ -208,10 +209,9 @@ export const BookingSheet = forwardRef<BookingSheetHandle, Props>(function Booki
       onChange={handleChange}
       keyboardBehavior="extend"
       keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
-      backgroundStyle={{ backgroundColor: colors.surfaceElevated }}
-      handleIndicatorStyle={{ backgroundColor: colors.border, width: 40 }}
-      style={styles.shadow}
+      backgroundStyle={[styles.sheetBackground, { backgroundColor: colors.background }]}
+      handleIndicatorStyle={{ backgroundColor: colors.textSecondary, opacity: 0.4, width: 36, height: 5 }}
+      style={shadows.sheet}
     >
       {mode === 'search' ? (
         <SearchContent
@@ -259,30 +259,30 @@ export const BookingSheet = forwardRef<BookingSheetHandle, Props>(function Booki
           }}
         >
           {idleHeader}
-          <Pressable
+          {greeting ? (
+            <AppText variant="heading" numberOfLines={1}>
+              {greeting}
+            </AppText>
+          ) : null}
+          <PressableScale
             onPress={() => openSearch('destination')}
+            scale={pressScale.card}
             accessibilityRole="search"
             accessibilityLabel={t('home.whereTo')}
-            style={[styles.whereTo, { backgroundColor: colors.surface }]}
+            style={[styles.whereTo, { backgroundColor: colors.fill }]}
           >
-            <Ionicons name="search" size={22} color={colors.primary} />
-            <AppText variant="subheading">{t('home.whereTo')}</AppText>
-          </Pressable>
+            <Icon name="magnifyingglass" size={20} color={colors.text} weight="bold" />
+            <AppText variant="subheading" style={styles.whereToLabel}>
+              {t('home.whereTo')}
+            </AppText>
+          </PressableScale>
           {recent.length ? (
-            <View style={styles.shortcuts}>
-              {recent.slice(0, 3).map((place) => (
-                <Pressable
-                  key={place.id}
-                  onPress={() => quickSelect(place)}
-                  accessibilityRole="button"
-                  accessibilityLabel={place.title}
-                  style={({ pressed }) => [styles.shortcut, { borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
-                >
-                  <Ionicons name="time-outline" size={18} color={colors.primary} />
-                  <AppText variant="caption" numberOfLines={1} style={styles.flex}>
-                    {place.title}
-                  </AppText>
-                </Pressable>
+            <View>
+              {recent.slice(0, 2).map((place, i) => (
+                <View key={place.id}>
+                  {i > 0 ? <View style={[styles.separator, { backgroundColor: colors.border }]} /> : null}
+                  <PlaceRow place={place} symbol="clock.fill" onPress={() => quickSelect(place)} />
+                </View>
               ))}
             </View>
           ) : null}
@@ -323,17 +323,17 @@ function SearchContent({ pickupRef, destinationRef, ...props }: SearchProps) {
 
   const fieldStyle = (active: boolean) => [
     styles.field,
-    { backgroundColor: colors.surface, borderColor: active ? colors.primary : colors.border },
+    { backgroundColor: colors.fill, borderColor: active ? colors.text : 'transparent' },
   ];
 
   const header = (
     <View style={styles.searchHeader}>
       <View style={styles.searchTitle}>
         <AppText variant="heading" style={styles.flex}>{t('screens.searchDestination')}</AppText>
-        <IconButton icon="close" accessibilityLabel={t('common.close')} onPress={props.onClose} />
+        <CloseButton onPress={props.onClose} label={t('common.close')} />
       </View>
       <View style={fieldStyle(field === 'pickup')}>
-        <View style={[styles.dot, { backgroundColor: colors.primary }]} />
+        <View style={[styles.dot, { backgroundColor: colors.text }]} />
         <SheetInput
           ref={pickupRef}
           value={field === 'pickup' ? query : (pickup?.title ?? '')}
@@ -342,7 +342,7 @@ function SearchContent({ pickupRef, destinationRef, ...props }: SearchProps) {
           placeholder={t('ride.pickupPlaceholder')}
           placeholderTextColor={colors.textSecondary}
           accessibilityLabel={t('ride.pickup')}
-          style={[styles.input, { color: colors.text }]}
+          style={[styles.input, { color: colors.text, fontFamily: fonts.regular }]}
         />
       </View>
       <View style={fieldStyle(field === 'destination')}>
@@ -356,29 +356,24 @@ function SearchContent({ pickupRef, destinationRef, ...props }: SearchProps) {
           placeholderTextColor={colors.textSecondary}
           accessibilityLabel={t('ride.destination')}
           returnKeyType="search"
-          style={[styles.input, { color: colors.text }]}
+          style={[styles.input, { color: colors.text, fontFamily: fonts.regular }]}
         />
         {query ? (
           <Pressable onPress={() => props.onQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.clear')}>
-            <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
+            <Icon name="xmark.circle.fill" size={18} color={colors.textSecondary} />
           </Pressable>
         ) : null}
       </View>
       {field === 'pickup' && destination && !pickup ? (
-        <AppText variant="label" color="primary">{t('ride.choosePickup', { place: destination.title })}</AppText>
+        <AppText variant="label" color="brand">{t('ride.choosePickup', { place: destination.title })}</AppText>
       ) : null}
       {field === 'pickup' && !typing && currentPlace ? (
-        <Pressable onPress={() => props.onSelect(currentPlace)} style={styles.row} accessibilityRole="button">
-          <View style={[styles.icon, { backgroundColor: colors.surface }]}>
-            <Ionicons name="locate" size={20} color={colors.primary} />
-          </View>
-          <View style={styles.flex}>
-            <AppText variant="subheading">{t('ride.currentLocation')}</AppText>
-            {currentPlace.address ? (
-              <AppText variant="caption" color="textSecondary" numberOfLines={1}>{currentPlace.address}</AppText>
-            ) : null}
-          </View>
-        </Pressable>
+        <PlaceRow
+          place={{ ...currentPlace, title: t('ride.currentLocation') }}
+          symbol="location.fill"
+          tint="brand"
+          onPress={() => props.onSelect(currentPlace)}
+        />
       ) : null}
       {results.length && !loading && !error ? (
         <AppText variant="label" color="textSecondary">
@@ -406,7 +401,7 @@ function SearchContent({ pickupRef, destinationRef, ...props }: SearchProps) {
       ListHeaderComponent={header}
       ListEmptyComponent={
         <View style={styles.hint}>
-          <Ionicons name={typing ? 'location-outline' : 'search'} size={28} color={colors.textSecondary} />
+          <Icon name={typing ? 'mappin.slash' : 'magnifyingglass'} size={28} color={colors.textSecondary} />
           <AppText color="textSecondary" style={styles.center}>
             {typing ? t('ride.noPlacesHint') : t('ride.searchHint')}
           </AppText>
@@ -416,21 +411,12 @@ function SearchContent({ pickupRef, destinationRef, ...props }: SearchProps) {
       renderItem={({ item }: { item: Place }) => {
         const km = near ? distanceKm(near, item.coords) : null;
         return (
-          <Pressable
+          <PlaceRow
+            place={item}
+            symbol={typing ? 'mappin' : 'clock.fill'}
+            trailing={km !== null ? formatDistance(km) : undefined}
             onPress={() => props.onSelect(item)}
-            accessibilityRole="button"
-            accessibilityLabel={`${item.title}, ${item.address}`}
-            style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
-          >
-            <View style={[styles.icon, { backgroundColor: colors.surface }]}>
-              <Ionicons name={typing ? 'location-outline' : 'time-outline'} size={20} color={colors.textSecondary} />
-            </View>
-            <View style={styles.flex}>
-              <AppText variant="subheading" numberOfLines={1}>{item.title}</AppText>
-              {item.address ? <AppText variant="caption" color="textSecondary" numberOfLines={1}>{item.address}</AppText> : null}
-            </View>
-            {km !== null ? <AppText variant="caption" color="textSecondary">{formatDistance(km)}</AppText> : null}
-          </Pressable>
+          />
         );
       }}
       ListFooterComponent={
@@ -483,20 +469,27 @@ function ConfirmContent({ pickup, destination, onEdit, onClose, onBooked }: Conf
     <BottomSheetView style={styles.confirm}>
       <View style={styles.searchTitle}>
         <AppText variant="heading" style={styles.flex}>{t('screens.setPrice')}</AppText>
-        <IconButton icon="close" accessibilityLabel={t('common.close')} onPress={onClose} />
+        <CloseButton onPress={onClose} label={t('common.close')} />
       </View>
 
-      <Card onPress={onEdit} accessibilityLabel={t('ride.editRoute')}>
-        <RouteSummary from={pickup.title} to={destination.title} compact />
-        <View style={[styles.meta, { borderTopColor: colors.border }]}>
-          <AppText variant="caption" color="textSecondary" style={styles.flex}>
-            {formatDistance(estimate.km)} · ≈ {formatDuration(estimate.minutes)}
-          </AppText>
-          <AppText variant="label" color="primary">{t('ride.editRoute')}</AppText>
+      {/* Trajet : pas de carte encadrée, juste le rail et une ligne d'infos */}
+      <Pressable
+        onPress={onEdit}
+        accessibilityRole="button"
+        accessibilityLabel={t('ride.editRoute')}
+        style={({ pressed }) => [styles.route, { opacity: pressed ? 0.6 : 1 }]}
+      >
+        <View style={styles.flex}>
+          <RouteSummary from={pickup.title} to={destination.title} compact />
         </View>
-      </Card>
+        <Icon name="pencil" size={16} color={colors.textSecondary} />
+      </Pressable>
+      <AppText variant="caption" color="textSecondary">
+        {formatDistance(estimate.km)} · ≈ {formatDuration(estimate.minutes)}
+      </AppText>
 
-      <View style={styles.priceBlock}>
+      {/* Le prix est le héros de l'écran */}
+      <View style={[styles.priceBlock, { borderColor: colors.border }]}>
         <PriceInput value={price} onChange={setPrice} />
         <AppText variant="caption" color={tooLow ? 'warning' : 'textSecondary'} style={styles.center}>
           {tooLow ? t('ride.lowPriceWarning') : t('ride.suggested', { price: formatPrice(estimate.price) })}
@@ -504,39 +497,93 @@ function ConfirmContent({ pickup, destination, onEdit, onClose, onBooked }: Conf
       </View>
 
       <View style={styles.payments}>
-        <Chip icon="cash-outline" label={t('settings.paymentCash')} selected={payment === 'cash'} onPress={() => setPayment('cash')} />
-        <Chip icon="card-outline" label={t('settings.paymentCard')} selected={payment === 'card'} onPress={() => setPayment('card')} />
+        <Chip symbol="banknote" label={t('settings.paymentCash')} selected={payment === 'cash'} onPress={() => setPayment('cash')} />
+        <Chip symbol="creditcard" label={t('settings.paymentCard')} selected={payment === 'card'} onPress={() => setPayment('card')} />
       </View>
 
-      <Button label={t('ride.findDriver')} icon="search" onPress={submit} loading={createRide.isPending} />
+      <Button label={t('ride.findDriver')} onPress={submit} loading={createRide.isPending} />
     </BottomSheetView>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Petits éléments partagés du panneau                                  */
+/* ------------------------------------------------------------------ */
+
+function greetingKey(hour: number) {
+  if (hour >= 5 && hour < 12) return 'home.greetingMorning';
+  if (hour >= 12 && hour < 18) return 'home.greetingAfternoon';
+  return 'home.greetingEvening';
+}
+
+/** Lieu (récent, résultat, position actuelle) : pastille d'icône, nom, adresse, distance. */
+function PlaceRow({
+  place,
+  symbol,
+  tint = 'text',
+  trailing,
+  onPress,
+}: {
+  place: Place;
+  symbol: IconName;
+  tint?: keyof Colors;
+  trailing?: string;
+  onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={place.address ? `${place.title}, ${place.address}` : place.title}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
+    >
+      <View style={[styles.icon, { backgroundColor: colors.fill }]}>
+        <Icon name={symbol} size={16} color={colors[tint]} weight="semibold" />
+      </View>
+      <View style={styles.flex}>
+        <AppText variant="subheading" numberOfLines={1}>{place.title}</AppText>
+        {place.address ? (
+          <AppText variant="caption" color="textSecondary" numberOfLines={1}>{place.address}</AppText>
+        ) : null}
+      </View>
+      {trailing ? <AppText variant="caption" color="textSecondary" style={styles.tabular}>{trailing}</AppText> : null}
+    </Pressable>
+  );
+}
+
+/** Bouton de fermeture rond (fond discret), en haut à droite des étapes du panneau. */
+function CloseButton({ onPress, label }: { onPress: () => void; label: string }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.close, { backgroundColor: colors.fill, opacity: pressed ? 0.6 : 1 }]}
+    >
+      <Icon name="xmark" size={14} color={colors.text} weight="bold" />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
-  shadow: { shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 12 },
-  idle: { paddingHorizontal: layout.screenPadding, paddingBottom: spacing.md, gap: spacing.md },
+  tabular: { fontVariant: ['tabular-nums'] },
+  sheetBackground: { borderTopLeftRadius: 28, borderTopRightRadius: 28, borderCurve: 'continuous' },
+  idle: { paddingHorizontal: layout.screenPadding, paddingTop: spacing.xs, paddingBottom: spacing.md, gap: spacing.md },
   whereTo: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    minHeight: 56,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.lg,
+    minHeight: 58,
+    paddingHorizontal: spacing.lg + spacing.xs,
+    borderRadius: radius.pill,
   },
-  shortcuts: { flexDirection: 'row', gap: spacing.sm },
-  shortcut: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    minHeight: 40,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-  },
+  whereToLabel: { fontSize: 18 },
+  close: { width: 32, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   searchBody: { paddingHorizontal: layout.screenPadding, paddingBottom: spacing.xxl },
   searchHeader: { gap: spacing.sm, paddingBottom: spacing.sm },
   searchTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -546,19 +593,25 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     minHeight: 52,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
+    borderCurve: 'continuous',
     borderWidth: 1,
   },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  square: { borderRadius: 2 },
+  dot: { width: 10, height: 10, borderRadius: radius.pill },
+  square: { borderRadius: radius.xs },
   input: { flex: 1, fontSize: fontSize.md, paddingVertical: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: layout.touchTarget + 16, paddingVertical: spacing.sm },
-  icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  separator: { height: StyleSheet.hairlineWidth, marginStart: 52 },
+  icon: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  separator: { height: StyleSheet.hairlineWidth, marginStart: 48 },
   hint: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl, paddingHorizontal: spacing.lg },
   attribution: { textAlign: 'center', marginVertical: spacing.md },
   confirm: { paddingHorizontal: layout.screenPadding, paddingBottom: spacing.lg, gap: spacing.md },
-  meta: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth },
-  priceBlock: { gap: spacing.xs },
+  route: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  priceBlock: {
+    gap: spacing.xs,
+    paddingVertical: spacing.lg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
   payments: { flexDirection: 'row', gap: spacing.sm },
 });

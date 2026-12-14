@@ -17,7 +17,7 @@ export function RideStatusSheet({ title, subtitle, children }: Props) {
       style={[
         styles.sheet,
         { backgroundColor: colors.surfaceElevated, paddingBottom: insets.bottom + spacing.lg },
-        shadows.lg,
+        shadows.sheet,
       ]}
     >
       <View style={[styles.handle, { backgroundColor: colors.border }]} />
@@ -39,6 +39,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
+    borderCurve: 'continuous',
   },
-  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: spacing.xs },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: radius.pill, marginBottom: spacing.xs },
 });
