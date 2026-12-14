@@ -279,6 +279,7 @@
     "findDriver": "البحث عن سائق",
     "searchingDrivers": "جارٍ البحث عن سائقين…",
     "yourPrice": "سعرك: {{price}}",
+    "yourPriceLabel": "السعر الذي اقترحته",
     "offersCount": "عدد السائقين الذين ردّوا: {{count}}",
     "offersCount_zero": "لا يوجد سائق بعد",
     "bestPrice": "أفضل سعر",

@@ -280,6 +280,7 @@
     "findDriver": "Find a driver",
     "searchingDrivers": "Looking for drivers…",
     "yourPrice": "Your price: {{price}}",
+    "yourPriceLabel": "Your offered price",
     "offersCount": "{{count}} drivers responded",
     "offersCount_one": "1 driver responded",
     "offersCount_zero": "No driver yet",

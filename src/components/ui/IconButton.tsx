@@ -14,8 +14,11 @@ type Props = {
   symbol?: IconName;
   onPress: () => void;
   accessibilityLabel: string;
-  /** "floating" : bouton rond en verre par-dessus la carte */
-  variant?: 'plain' | 'floating';
+  /**
+   * "floating" : bouton rond en verre par-dessus la carte ;
+   * "filled" : bouton rond plein, posé dans un panneau (appeler, écrire…)
+   */
+  variant?: 'plain' | 'floating' | 'filled';
   size?: number;
   color?: keyof Colors;
   style?: StyleProp<ViewStyle>;
@@ -38,6 +41,19 @@ export function IconButton({
   ) : icon ? (
     <Ionicons name={icon} size={size ?? 24} color={colors[color]} />
   ) : null;
+
+  if (variant === 'filled') {
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        style={({ pressed }) => [styles.floating, { backgroundColor: colors.fill, opacity: pressed ? 0.6 : 1 }, style]}
+      >
+        {glyph}
+      </Pressable>
+    );
+  }
 
   if (variant === 'floating') {
     return (

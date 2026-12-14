@@ -1,13 +1,12 @@
 import { useCallback, useEffect } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
 import { ErrorView } from '@/components/common/ErrorView';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
@@ -28,19 +27,23 @@ const pulseLoop = {
   animationDirection: 'alternate',
   animationTimingFunction: 'ease-in-out',
 } as const;
-const pulseScale = { ...pulseLoop, animationName: { from: { transform: [{ scale: 0.6 }] }, to: { transform: [{ scale: 1 }] } } };
-const pulseFade = { ...pulseLoop, animationName: { from: { opacity: 0.4 }, to: { opacity: 1 } } };
+const pulseScale = {
+  ...pulseLoop,
+  animationName: { from: { transform: [{ scale: 0.55 }], opacity: 0.6 }, to: { transform: [{ scale: 1 }], opacity: 0 } },
+};
+const pulseFade = { ...pulseLoop, animationName: { from: { opacity: 0.1 }, to: { opacity: 0.5 } } };
 
-/** Cercle qui pulse pendant la recherche de chauffeurs. */
+/** Ondes qui pulsent autour de la voiture pendant la recherche de chauffeurs (monochrome). */
 function SearchingPulse() {
   const { colors } = useTheme();
   // Mouvement réduit : la pulsation devient un simple fondu.
   const reduced = useReducedMotion();
   return (
     <View style={styles.pulseBox}>
-      <Animated.View style={[styles.pulse, { backgroundColor: `${colors.primary}33` }, reduced ? pulseFade : pulseScale]} />
+      <Animated.View style={[styles.pulse, { borderColor: colors.text }, reduced ? pulseFade : pulseScale]} />
+      <View style={[styles.pulseRing, { backgroundColor: colors.surface }]} />
       <View style={[styles.pulseCore, { backgroundColor: colors.primary }]}>
-        <Ionicons name="car-sport" size={28} color={colors.onPrimary} />
+        <Icon name="car.fill" size={28} color={colors.onPrimary} />
       </View>
     </View>
   );
@@ -113,31 +116,35 @@ export default function OffersScreen() {
         // Tant qu'aucun chauffeur n'a répondu, la recherche continue (les offres sont relues régulièrement)
         <View style={styles.searching}>
           <SearchingPulse />
-          <AppText variant="subheading">{t('ride.searchingDrivers')}</AppText>
-          <AppText color="textSecondary" style={styles.center}>
-            {t('ride.yourPrice', { price: formatPrice(proposedPrice ?? 0) })}
-          </AppText>
+          <AppText variant="heading" style={styles.center}>{t('ride.searchingDrivers')}</AppText>
+          <View style={styles.priceBox}>
+            <AppText variant="label" color="textSecondary" style={styles.center}>{t('ride.yourPriceLabel')}</AppText>
+            <AppText variant="display" style={styles.center}>{formatPrice(proposedPrice ?? 0)}</AppText>
+          </View>
         </View>
       ) : (
         <FlatList
           data={offers}
           keyExtractor={(o) => o.id}
           contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
           ListHeaderComponent={
-            <AppText color="textSecondary">{t('ride.offersCount', { count: offers?.length ?? 0 })}</AppText>
+            <AppText variant="label" color="textSecondary">{t('ride.offersCount', { count: offers?.length ?? 0 })}</AppText>
           }
           renderItem={({ item }) => (
-            <View style={styles.item}>
-              {item.price === cheapest ? <Badge label={t('ride.bestPrice')} tone="success" /> : null}
-              <OfferCard offer={item} acceptLabel={t('ride.accept')} onAccept={() => onAccept(item)} />
-            </View>
+            <OfferCard
+              offer={item}
+              acceptLabel={t('ride.accept')}
+              onAccept={() => onAccept(item)}
+              highlight={offers.length > 1 && item.price === cheapest ? t('ride.bestPrice') : undefined}
+            />
           )}
         />
       )}
 
       <View style={styles.footer}>
         {!isLoading ? (
-          <Button label={t('ride.changePrice')} variant="secondary" icon="pricetag-outline" onPress={changePrice} />
+          <Button label={t('ride.changePrice')} variant="secondary" symbol="tag" onPress={changePrice} />
         ) : null}
         <Button label={t('ride.cancelRide')} variant="ghost" onPress={confirmCancel} loading={cancel.isPending || accept.isPending} />
       </View>
@@ -147,11 +154,12 @@ export default function OffersScreen() {
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
-  searching: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  pulseBox: { width: 140, height: 140, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  pulse: { position: 'absolute', width: 140, height: 140, borderRadius: radius.pill },
-  pulseCore: { width: 64, height: 64, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  list: { gap: spacing.md, paddingBottom: spacing.lg },
-  item: { gap: spacing.xs },
+  priceBox: { marginTop: spacing.lg, gap: 2 },
+  searching: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  pulseBox: { width: 180, height: 180, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xl },
+  pulse: { position: 'absolute', width: 180, height: 180, borderRadius: radius.pill, borderWidth: 1.5 },
+  pulseRing: { position: 'absolute', width: 108, height: 108, borderRadius: radius.pill },
+  pulseCore: { width: 72, height: 72, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  list: { gap: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.lg },
   footer: { gap: spacing.xs, paddingVertical: spacing.md },
 });

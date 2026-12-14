@@ -7,7 +7,7 @@ import { layout, spacing } from '@/theme';
 
 /**
  * Flèche ↓ flottante : réduit la course (retour à l'écran précédent / l'accueil) SANS l'annuler.
- * Même effet que le glissement depuis le bord gauche sur iPhone ou le bouton retour Android.
+ * Même effet que le glissement depuis le bord gauche sur iPhone.
  */
 export function MinimizeButton({ fallback }: { fallback: string }) {
   const { t } = useTranslation();
@@ -16,7 +16,7 @@ export function MinimizeButton({ fallback }: { fallback: string }) {
   return (
     <View style={[styles.box, { top: insets.top + spacing.md }]}>
       <IconButton
-        icon="chevron-down"
+        symbol="chevron.down"
         variant="floating"
         accessibilityLabel={t('ride.minimize')}
         onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback as never))}

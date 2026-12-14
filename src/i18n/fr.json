@@ -280,6 +280,7 @@
     "findDriver": "Trouver un chauffeur",
     "searchingDrivers": "Recherche de chauffeurs…",
     "yourPrice": "Votre prix : {{price}}",
+    "yourPriceLabel": "Votre prix proposé",
     "offersCount": "{{count}} chauffeurs ont répondu",
     "offersCount_one": "1 chauffeur a répondu",
     "offersCount_zero": "Aucun chauffeur pour l’instant",

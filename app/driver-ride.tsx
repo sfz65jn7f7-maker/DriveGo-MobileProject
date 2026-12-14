@@ -151,15 +151,15 @@ export default function DriverRideScreen() {
         ) : (
           <>
             <View style={styles.actions}>
-              <IconButton icon="call-outline" variant="floating" color="primary" accessibilityLabel={t('ride.call')} onPress={() => void Linking.openURL('tel:0600000000')} />
+              <IconButton icon="call-outline" variant="filled" color="primary" accessibilityLabel={t('ride.call')} onPress={() => void Linking.openURL('tel:0600000000')} />
               <IconButton
                 icon="chatbubble-ellipses-outline"
-                variant="floating"
+                variant="filled"
                 color="primary"
                 accessibilityLabel={t('ride.message')}
                 onPress={() => router.push(ROUTES.chat(request.id, request.passengerName))}
               />
-              <IconButton icon="navigate-outline" variant="floating" color="primary" accessibilityLabel={t('driverRide.navigate')} onPress={openNavigation} />
+              <IconButton icon="navigate-outline" variant="filled" color="primary" accessibilityLabel={t('driverRide.navigate')} onPress={openNavigation} />
               <View style={styles.flex}>
                 {phase === 'atPickup' ? (
                   <Button label={t('driverRide.passengerOnBoard')} icon="play" onPress={setBoarded} />
