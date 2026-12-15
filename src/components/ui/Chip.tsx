@@ -1,5 +1,4 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
@@ -11,7 +10,7 @@ type ChipProps = {
   label: string;
   selected?: boolean;
   onPress: () => void;
-  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  icon?: IconName;
   /** Icône SF Symbols — à privilégier */
   symbol?: IconName;
 };
@@ -35,8 +34,9 @@ export function Chip({ label, selected = false, onPress, icon, symbol }: ChipPro
         },
       ]}
     >
-      {symbol ? <Icon name={symbol} size={15} color={selected ? colors.onPrimary : colors.textSecondary} weight="semibold" /> : null}
-      {icon ? <Ionicons name={icon} size={16} color={selected ? colors.onPrimary : colors.textSecondary} /> : null}
+      {symbol ?? icon ? (
+        <Icon name={(symbol ?? icon)!} size={15} color={selected ? colors.onPrimary : colors.textSecondary} weight="semibold" />
+      ) : null}
       <AppText variant="label" color={selected ? 'onPrimary' : 'text'} maxFontSizeMultiplier={1.3}>
         {label}
       </AppText>
@@ -77,7 +77,7 @@ export function Segmented<T extends string>({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.segmented, { backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityRole="tablist">
+    <View style={[styles.segmented, { backgroundColor: colors.fill }]} accessibilityRole="tablist">
       {options.map((o) => {
         const selected = o.value === value;
         return (
@@ -89,9 +89,9 @@ export function Segmented<T extends string>({
             }}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            style={[styles.segment, selected && { backgroundColor: colors.surfaceElevated }]}
+            style={[styles.segment, selected && { backgroundColor: colors.primary }]}
           >
-            <AppText variant="label" color={selected ? 'primary' : 'textSecondary'} style={styles.segmentLabel}>
+            <AppText variant="label" color={selected ? 'onPrimary' : 'textSecondary'} style={styles.segmentLabel}>
               {o.label}
             </AppText>
           </Pressable>
@@ -114,13 +114,8 @@ const styles = StyleSheet.create({
   },
   noGrow: { flexGrow: 0, flexShrink: 0 },
   row: { gap: spacing.sm, paddingVertical: spacing.xs, alignItems: 'center' },
-  segmented: {
-    flexDirection: 'row',
-    padding: spacing.xs,
-    borderRadius: radius.lg,
-    borderCurve: 'continuous',
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  segment: { flex: 1, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, borderCurve: 'continuous' },
+  // Onglets en pilule : l'onglet actif est plein (blanc en sombre), comme les filtres de l'accueil
+  segmented: { flexDirection: 'row', padding: spacing.xs, borderRadius: radius.pill },
+  segment: { flex: 1, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
   segmentLabel: { fontWeight: '600' },
 });

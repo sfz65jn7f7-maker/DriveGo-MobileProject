@@ -10,10 +10,10 @@ export default function Appearance() {
   const mode = useSettingsStore((s) => s.themeMode);
   const setMode = useSettingsStore((s) => s.setThemeMode);
 
-  const options: { value: ThemeMode; label: string; icon: 'sunny-outline' | 'moon-outline' | 'phone-portrait-outline' }[] = [
-    { value: 'light', label: t('settings.themeLight'), icon: 'sunny-outline' },
-    { value: 'dark', label: t('settings.themeDark'), icon: 'moon-outline' },
-    { value: 'system', label: t('settings.themeSystem'), icon: 'phone-portrait-outline' },
+  const options: { value: ThemeMode; label: string; icon: 'sun.max' | 'moon' | 'iphone' }[] = [
+    { value: 'light', label: t('settings.themeLight'), icon: 'sun.max' },
+    { value: 'dark', label: t('settings.themeDark'), icon: 'moon' },
+    { value: 'system', label: t('settings.themeSystem'), icon: 'iphone' },
   ];
 
   return (

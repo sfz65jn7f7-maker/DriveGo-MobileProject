@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { Logo } from '@/components/brand/Logo';
+import { PageIntro } from '@/components/common/PageIntro';
 import { useRegistrationStore } from '@/features/auth/registration.store';
 import { registerSchema } from '@/features/auth/schemas';
 import type { RegisterForm } from '@/features/auth/schemas';
@@ -61,30 +61,25 @@ export default function Register() {
   return (
     <Screen scroll keyboard>
       <ScreenHeader />
-      <View style={styles.logo}>
-        <Logo size={64} />
-      </View>
-      <AppText variant="title">{t('auth.registerTitle')}</AppText>
-      <AppText color="textSecondary" style={styles.subtitle}>
-        {t('auth.registerSubtitle')}
-      </AppText>
+      <PageIntro title={t('auth.registerTitle')} subtitle={t('auth.registerSubtitle')} />
 
-      {field('name', t('auth.fullName'), { leftIcon: 'person-outline', autoCapitalize: 'words' })}
-      {field('phone', t('auth.phone'), { leftIcon: 'call-outline', keyboardType: 'phone-pad', placeholder: t('auth.phonePlaceholder') })}
-      {field('password', t('auth.password'), { leftIcon: 'lock-closed-outline', secureTextEntry: true })}
+      {field('name', t('auth.fullName'), { leftIcon: 'person', autoCapitalize: 'words' })}
+      {field('phone', t('auth.phone'), { leftIcon: 'phone', keyboardType: 'phone-pad', placeholder: t('auth.phonePlaceholder') })}
+      {field('password', t('auth.password'), { leftIcon: 'lock', secureTextEntry: true })}
 
       {error ? (
         <AppText color="danger" style={styles.error} accessibilityRole="alert">
           {error}
         </AppText>
       ) : null}
-      <Button label={t('auth.createAccount')} onPress={onSubmit} loading={formState.isSubmitting} />
+      <View style={styles.flex} />
+      <Button label={t('auth.createAccount')} onPress={onSubmit} loading={formState.isSubmitting} style={styles.cta} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  logo: { alignItems: 'flex-start', marginBottom: spacing.xl },
-  subtitle: { marginTop: spacing.xs, marginBottom: spacing.xl },
-  error: { marginBottom: spacing.md, textAlign: 'center' },
+  flex: { flex: 1 },
+  error: { marginBottom: spacing.md },
+  cta: { marginVertical: spacing.lg },
 });

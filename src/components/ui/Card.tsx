@@ -18,8 +18,9 @@ export function Card({ children, onPress, elevated = false, selected = false, ac
     styles.card,
     {
       backgroundColor: elevated ? colors.surfaceElevated : colors.surface,
-      borderColor: selected ? colors.primary : colors.border,
-      borderWidth: selected ? 2 : StyleSheet.hairlineWidth,
+      // Carte pleine sans bordure ; contour uniquement quand elle est sélectionnée
+      borderColor: selected ? colors.text : 'transparent',
+      borderWidth: 1.5,
     },
     elevated && shadows.md,
     style,

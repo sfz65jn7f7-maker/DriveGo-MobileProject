@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
@@ -20,12 +21,12 @@ import { spacing, useTheme } from '@/theme';
 import { notify } from '@/utils/dialog';
 import { formatDateTime, formatPrice } from '@/utils/format';
 
-const RULE_ICONS: Record<string, React.ComponentProps<typeof Ionicons>['name']> = {
-  noSmoking: 'ban-outline',
-  noPets: 'paw-outline',
-  pets: 'paw',
-  lightLuggage: 'briefcase-outline',
-  music: 'musical-notes-outline',
+const RULE_ICONS: Record<string, IconName> = {
+  noSmoking: 'nosign',
+  noPets: 'pawprint',
+  pets: 'pawprint.fill',
+  lightLuggage: 'briefcase',
+  music: 'music.note',
 };
 
 export default function CarpoolDetailScreen() {
@@ -76,7 +77,7 @@ export default function CarpoolDetailScreen() {
             <AppText variant="label" color="textSecondary" style={styles.label}>{t('carpool.rulesTitle')}</AppText>
             {trip.rules.map((r) => (
               <View key={r} style={styles.rule}>
-                <Ionicons name={RULE_ICONS[r] ?? 'information-circle-outline'} size={18} color={colors.primary} />
+                <Icon name={RULE_ICONS[r] ?? 'info.circle'} size={18} color={colors.text} weight="semibold" />
                 <AppText>{t(`carpool.rules.${r}`, { defaultValue: r })}</AppText>
               </View>
             ))}
@@ -94,7 +95,7 @@ export default function CarpoolDetailScreen() {
             </View>
             <View style={[styles.total, { borderTopColor: colors.border }]}>
               <AppText color="textSecondary">{t('carpool.total')}</AppText>
-              <AppText variant="heading" color="primary">{formatPrice(trip.pricePerSeat * count)}</AppText>
+              <AppText variant="heading" style={styles.tabular}>{formatPrice(trip.pricePerSeat * count)}</AppText>
             </View>
           </Card>
         ) : null}
@@ -104,11 +105,11 @@ export default function CarpoolDetailScreen() {
         ) : trip.seatsAvailable === 0 ? (
           <AppText color="danger" style={styles.center}>{t('carpool.full')}</AppText>
         ) : (
-          <Button label={t('carpool.book', { count })} icon="checkmark-circle-outline" onPress={onBook} loading={book.isPending} />
+          <Button label={t('carpool.book', { count })} icon="checkmark.circle" onPress={onBook} loading={book.isPending} />
         )}
         <Button
           label={t('ride.message')}
-          icon="chatbubble-ellipses-outline"
+          icon="ellipsis.bubble"
           variant="ghost"
           onPress={() => router.push(ROUTES.chat(trip.id, trip.driver.name))}
         />
@@ -120,6 +121,7 @@ export default function CarpoolDetailScreen() {
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xl },
   center: { textAlign: 'center' },
+  tabular: { fontVariant: ['tabular-nums'] },
   trips: { marginTop: spacing.sm },
   label: { marginBottom: spacing.sm },
   rule: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },

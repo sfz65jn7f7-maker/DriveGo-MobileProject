@@ -1,18 +1,19 @@
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import type { Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
-import { IconButton } from '@/components/ui/IconButton';
+import { Icon } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { Screen } from '@/components/common/Screen';
-import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { SettingsRow, SettingsSection } from '@/features/settings/components';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useLogout } from '@/features/auth/useLogout';
 import { ROUTES } from '@/constants/routes';
-import { spacing } from '@/theme';
+import { layout, pressScale, radius, spacing, useTheme } from '@/theme';
 
 /** Page Profil unique, utilisée par les onglets passager et chauffeur. */
 export function ProfileScreen() {
@@ -29,62 +30,91 @@ export function ProfileScreen() {
 
   return (
     <Screen scroll edges={['top', 'left', 'right']}>
-      <ScreenHeader
-        title={t('profile.title')}
-        showBack={false}
-        right={
-          <>
-            <ThemeToggle />
-            <IconButton
-              icon="settings-outline"
-              onPress={() => router.push(ROUTES.settings.index)}
-              accessibilityLabel={t('profile.settings')}
-            />
-          </>
-        }
-      />
-
+      {/* Identité : grand nom à gauche, photo à droite (façon Uber) */}
       <View style={styles.identity}>
-        <Avatar name={user.name} uri={user.avatarUrl} size={80} />
-        <AppText variant="heading">{user.name}</AppText>
-        <AppText color="textSecondary">{user.phone}</AppText>
-        <View style={styles.badges}>
-          <Badge label={t(`roles.${role}`)} tone="primary" />
-          {isDriver && user.driverStatus ? (
-            <Badge
-              label={t(`driverStatus.${user.driverStatus}`)}
-              tone={user.driverStatus === 'approved' ? 'success' : user.driverStatus === 'pending' ? 'warning' : 'danger'}
-            />
-          ) : null}
+        <View style={styles.flex}>
+          <AppText variant="title" numberOfLines={2} accessibilityRole="header">
+            {user.name}
+          </AppText>
+          <AppText color="textSecondary">{user.phone}</AppText>
+          <View style={styles.badges}>
+            <Badge label={t(`roles.${role}`)} tone="neutral" />
+            {isDriver && user.driverStatus ? (
+              <Badge
+                label={t(`driverStatus.${user.driverStatus}`)}
+                tone={user.driverStatus === 'approved' ? 'success' : user.driverStatus === 'pending' ? 'warning' : 'danger'}
+              />
+            ) : null}
+          </View>
         </View>
+        <Avatar name={user.name} uri={user.avatarUrl} size={72} />
+      </View>
+
+      {/* Raccourcis principaux en tuiles */}
+      <View style={styles.tiles}>
+        <Tile icon="questionmark.circle.fill" label={t('profile.help')} href={ROUTES.help} />
+        <Tile icon="wallet.bifold.fill" label={t('profile.wallet')} href={ROUTES.wallet} />
+        <Tile icon="bell.fill" label={t('profile.notifications')} href={ROUTES.notifications} />
       </View>
 
       <SettingsSection>
-        <SettingsRow icon="person-outline" label={t('profile.edit')} onPress={() => router.push(ROUTES.settings.editProfile)} />
+        <SettingsRow icon="person" label={t('profile.edit')} onPress={() => router.push(ROUTES.settings.editProfile)} />
         {isDriver ? (
-          <SettingsRow icon="document-text-outline" label={t('profile.documents')} onPress={() => router.push(ROUTES.driver.documents)} />
+          <SettingsRow icon="doc.text" label={t('profile.documents')} onPress={() => router.push(ROUTES.driver.documents)} />
         ) : null}
-        {!isDriver ? (
-          <SettingsRow icon="car-outline" label={t('carpoolTab.myTrips')} onPress={() => router.push(ROUTES.carpool.myTrips)} />
-        ) : (
-          <SettingsRow icon="car-outline" label={t('carpool.myPublished')} onPress={() => router.push(ROUTES.carpool.myTrips)} />
-        )}
-        <SettingsRow icon="wallet-outline" label={t('profile.wallet')} onPress={() => router.push(ROUTES.wallet)} />
-        <SettingsRow icon="notifications-outline" label={t('profile.notifications')} onPress={() => router.push(ROUTES.notifications)} />
-        <SettingsRow icon="settings-outline" label={t('profile.settings')} onPress={() => router.push(ROUTES.settings.index)} />
-        <SettingsRow icon="help-circle-outline" label={t('profile.help')} onPress={() => router.push(ROUTES.help)} />
+        <SettingsRow
+          icon="car"
+          label={isDriver ? t('carpool.myPublished') : t('carpoolTab.myTrips')}
+          onPress={() => router.push(ROUTES.carpool.myTrips)}
+        />
+        <SettingsRow icon="gearshape" label={t('profile.settings')} onPress={() => router.push(ROUTES.settings.index)} />
       </SettingsSection>
 
       <SettingsSection>
-        <SettingsRow icon="log-out-outline" label={t('common.logout')} destructive onPress={confirmLogout} />
+        <SettingsRow icon="rectangle.portrait.and.arrow.right" label={t('common.logout')} destructive onPress={confirmLogout} />
       </SettingsSection>
       <View style={styles.bottom} />
     </Screen>
   );
 }
 
+function Tile({ icon, label, href }: { icon: IconName; label: string; href: Href }) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  return (
+    <PressableScale
+      onPress={() => router.push(href)}
+      scale={pressScale.card}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[styles.tile, { backgroundColor: colors.surface }]}
+    >
+      <Icon name={icon} size={24} color={colors.text} weight="semibold" />
+      <AppText variant="label" numberOfLines={1}>
+        {label}
+      </AppText>
+    </PressableScale>
+  );
+}
+
 const styles = StyleSheet.create({
-  identity: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.lg },
-  badges: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  flex: { flex: 1 },
+  identity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    minHeight: layout.headerHeight,
+    paddingTop: spacing.lg,
+  },
+  badges: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+  tiles: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xl },
+  tile: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.lg,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+  },
   bottom: { height: spacing.xxl },
 });

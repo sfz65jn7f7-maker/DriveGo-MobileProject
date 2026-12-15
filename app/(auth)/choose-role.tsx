@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { PageIntro } from '@/components/common/PageIntro';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useRegistrationStore } from '@/features/auth/registration.store';
 import { authService } from '@/services/auth.service';
 import { ROUTES } from '@/constants/routes';
-import { spacing, useTheme } from '@/theme';
+import * as Haptics from 'expo-haptics';
+import { pressScale, radius, spacing, useTheme } from '@/theme';
 import type { Role } from '@/types';
 
 export default function ChooseRole() {
@@ -36,27 +39,44 @@ export default function ChooseRole() {
     }
   };
 
-  const option = (value: Role, icon: 'person-outline' | 'car-outline', title: string, desc: string) => (
-    <Card selected={role === value} onPress={() => setRole(value)} accessibilityLabel={title} style={styles.option}>
-      <Ionicons name={icon} size={32} color={colors.primary} />
-      <View style={styles.optionText}>
-        <AppText variant="subheading">{title}</AppText>
-        <AppText variant="label" color="textSecondary">{desc}</AppText>
-      </View>
-      {role === value ? <Ionicons name="checkmark-circle" size={24} color={colors.primary} /> : null}
-    </Card>
-  );
+  // Grande tuile sélectionnable : contour blanc + coche quand elle est choisie
+  const option = (value: Role, icon: IconName, title: string, desc: string) => {
+    const selected = role === value;
+    return (
+      <PressableScale
+        onPress={() => {
+          if (!selected) void Haptics.selectionAsync();
+          setRole(value);
+        }}
+        scale={pressScale.card}
+        accessibilityRole="radio"
+        accessibilityState={{ selected }}
+        accessibilityLabel={title}
+        style={[styles.option, { backgroundColor: colors.fill, borderColor: selected ? colors.text : 'transparent' }]}
+      >
+        <View style={[styles.optionIcon, { backgroundColor: selected ? colors.primary : colors.background }]}>
+          <Icon name={icon} size={26} color={selected ? colors.onPrimary : colors.text} weight="semibold" />
+        </View>
+        <View style={styles.optionText}>
+          <AppText variant="subheading">{title}</AppText>
+          <AppText variant="caption" color="textSecondary">{desc}</AppText>
+        </View>
+        <View style={[styles.radio, { borderColor: selected ? colors.text : colors.border }]}>
+          {selected ? <View style={[styles.radioDot, { backgroundColor: colors.text }]} /> : null}
+        </View>
+      </PressableScale>
+    );
+  };
 
   return (
     <Screen scroll>
       <ScreenHeader />
-      <AppText variant="title">{t('auth.chooseRoleTitle')}</AppText>
-      <AppText color="textSecondary" style={styles.subtitle}>
-        {t('auth.chooseRoleSubtitle')}
-      </AppText>
+      <PageIntro title={t('auth.chooseRoleTitle')} subtitle={t('auth.chooseRoleSubtitle')} />
 
-      {option('passenger', 'person-outline', t('auth.iAmPassenger'), t('auth.passengerDesc'))}
-      {option('driver', 'car-outline', t('auth.iAmDriver'), t('auth.driverDesc'))}
+      <View style={styles.options} accessibilityRole="radiogroup">
+        {option('passenger', 'figure.wave', t('auth.iAmPassenger'), t('auth.passengerDesc'))}
+        {option('driver', 'steeringwheel', t('auth.iAmDriver'), t('auth.driverDesc'))}
+      </View>
 
       <View style={styles.footer}>
         <Button label={t('common.continue')} onPress={confirm} loading={loading} />
@@ -66,8 +86,19 @@ export default function ChooseRole() {
 }
 
 const styles = StyleSheet.create({
-  subtitle: { marginTop: spacing.xs, marginBottom: spacing.xl },
-  option: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
-  optionText: { flex: 1, gap: spacing.xs },
+  options: { gap: spacing.md },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    borderWidth: 1.5,
+  },
+  optionIcon: { width: 52, height: 52, borderRadius: radius.md, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  optionText: { flex: 1, gap: 2 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  radioDot: { width: 10, height: 10, borderRadius: 5 },
   footer: { marginTop: 'auto', paddingVertical: spacing.lg },
 });

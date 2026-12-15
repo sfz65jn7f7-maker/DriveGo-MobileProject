@@ -6,7 +6,7 @@ export function ErrorView({ onRetry, message }: { onRetry?: () => void; message?
   const { t } = useTranslation();
   return (
     <EmptyState
-      icon="cloud-offline-outline"
+      icon="icloud.slash"
       title={t('common.errorTitle')}
       message={message ?? t('common.errorMessage')}
       actionLabel={onRetry ? t('common.retry') : undefined}

@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <Screen>
       <EmptyState
-        icon="compass-outline"
+        icon="safari"
         title={t('common.notFoundTitle')}
         message={t('common.notFoundMessage')}
         actionLabel={t('common.goHome')}

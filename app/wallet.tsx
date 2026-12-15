@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { AppModal } from '@/components/ui/AppModal';
 import { AppText } from '@/components/ui/AppText';
@@ -18,12 +19,12 @@ import { notify } from '@/utils/dialog';
 import { formatDateTime, formatPrice } from '@/utils/format';
 
 const AMOUNTS = [50, 100, 200, 500];
-const TX_ICONS: Record<TransactionType, React.ComponentProps<typeof Ionicons>['name']> = {
-  ride: 'car-outline',
-  carpool: 'people-outline',
-  topup: 'add-circle-outline',
-  refund: 'arrow-undo-outline',
-  payout: 'cash-outline',
+const TX_ICONS: Record<TransactionType, IconName> = {
+  ride: 'car',
+  carpool: 'person.2',
+  topup: 'plus.circle',
+  refund: 'arrow.uturn.backward',
+  payout: 'banknote',
 };
 
 export default function WalletScreen() {
@@ -58,38 +59,42 @@ export default function WalletScreen() {
         contentContainerStyle={[styles.padded, styles.content]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} />}
       >
-        <View style={[styles.balance, { backgroundColor: colors.primary }]}>
-          <AppText color="onPrimary" style={styles.muted}>{t('wallet.balance')}</AppText>
+        {/* Solde en chiffre héros, comme le prix sur l'écran de course */}
+        <View style={styles.balance}>
+          <AppText variant="label" color="textSecondary">{t('wallet.balance')}</AppText>
           {wallet.data ? (
-            <AppText variant="title" color="onPrimary">{formatPrice(wallet.data.balance)}</AppText>
+            <AppText variant="display">{formatPrice(wallet.data.balance)}</AppText>
           ) : (
-            <Skeleton width={140} height={40} />
+            <Skeleton width={180} height={50} />
           )}
-          <Button label={t('wallet.topUp')} icon="add" variant="secondary" fullWidth={false} onPress={() => setModal(true)} style={styles.topUp} />
+          <Button label={t('wallet.topUp')} symbol="plus" fullWidth={false} onPress={() => setModal(true)} style={styles.topUp} />
         </View>
 
         <SettingsSection title={t('settings.defaultPayment')}>
-          <SettingsRow icon="cash-outline" label={t('settings.paymentCash')} selected={payment === 'cash'} onPress={() => setPayment('cash')} />
-          <SettingsRow icon="card-outline" label={t('wallet.cardMasked')} selected={payment === 'card'} onPress={() => setPayment('card')} />
+          <SettingsRow icon="banknote" label={t('settings.paymentCash')} selected={payment === 'cash'} onPress={() => setPayment('cash')} />
+          <SettingsRow icon="creditcard" label={t('wallet.cardMasked')} selected={payment === 'card'} onPress={() => setPayment('card')} />
         </SettingsSection>
 
         <AppText variant="label" color="textSecondary" style={styles.section}>{t('wallet.history')}</AppText>
         {transactions.isLoading ? (
           <ListSkeleton count={3} />
         ) : (
-          <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={[styles.group, { backgroundColor: colors.surface }]}>
             {transactions.data?.map((tx, i) => (
-              <View key={tx.id} style={[styles.tx, i > 0 && { borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
-                <View style={[styles.txIcon, { backgroundColor: colors.background }]}>
-                  <Ionicons name={TX_ICONS[tx.type]} size={20} color={colors.primary} />
+              <View key={tx.id}>
+                {i > 0 ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}
+                <View style={styles.tx}>
+                <View style={[styles.txIcon, { backgroundColor: colors.fill }]}>
+                  <Icon name={TX_ICONS[tx.type]} size={18} color={colors.text} weight="semibold" />
                 </View>
                 <View style={styles.flex}>
                   <AppText numberOfLines={1}>{tx.label}</AppText>
                   <AppText variant="caption" color="textSecondary">{formatDateTime(tx.createdAt, i18n.language)}</AppText>
                 </View>
-                <AppText variant="subheading" color={tx.amount > 0 ? 'success' : 'text'}>
+                <AppText variant="subheading" color={tx.amount > 0 ? 'success' : 'text'} style={styles.amount}>
                   {tx.amount > 0 ? '+' : '−'}{formatPrice(Math.abs(tx.amount))}
                 </AppText>
+                </View>
               </View>
             ))}
           </View>
@@ -120,11 +125,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   padded: { paddingHorizontal: layout.screenPadding },
   content: { paddingBottom: spacing.xxl },
-  balance: { padding: spacing.xl, borderRadius: radius.xl, gap: spacing.xs },
-  muted: { opacity: 0.85 },
-  topUp: { marginTop: spacing.md, alignSelf: 'flex-start' },
+  balance: { gap: spacing.xs, paddingTop: spacing.md, paddingBottom: spacing.sm },
+  topUp: { marginTop: spacing.lg, alignSelf: 'flex-start', minHeight: 44, borderRadius: radius.pill },
+  divider: { height: StyleSheet.hairlineWidth, marginStart: spacing.lg + 40 + spacing.md },
+  amount: { fontVariant: ['tabular-nums'] },
   section: { marginTop: spacing.xl, marginBottom: spacing.sm, marginHorizontal: spacing.xs },
-  group: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  group: { borderRadius: radius.lg, borderCurve: 'continuous', overflow: 'hidden' },
   tx: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
   txIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   amounts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg },

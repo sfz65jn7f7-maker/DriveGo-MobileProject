@@ -1,6 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { GlassSurface } from './GlassSurface';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
@@ -8,8 +7,8 @@ import { useTheme, layout } from '@/theme';
 import type { Colors } from '@/theme';
 
 type Props = {
-  /** Ancienne icône Ionicons (en cours de migration vers `symbol`) */
-  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  /** Icône SF Symbols */
+  icon?: IconName;
   /** Icône SF Symbols — à privilégier */
   symbol?: IconName;
   onPress: () => void;
@@ -36,11 +35,8 @@ export function IconButton({
   style,
 }: Props) {
   const { colors } = useTheme();
-  const glyph = symbol ? (
-    <Icon name={symbol} size={size ?? 20} color={colors[color]} weight="semibold" />
-  ) : icon ? (
-    <Ionicons name={icon} size={size ?? 24} color={colors[color]} />
-  ) : null;
+  const name = symbol ?? icon;
+  const glyph = name ? <Icon name={name} size={size ?? 20} color={colors[color]} weight="semibold" /> : null;
 
   if (variant === 'filled') {
     return (

@@ -16,7 +16,7 @@ export function SettingsSection({ title, children }: Props) {
           {title}
         </AppText>
       ) : null}
-      <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[styles.group, { backgroundColor: colors.surface }]}>
         {items.map((child, index) => (
           <View key={index}>
             {index > 0 ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}
@@ -31,6 +31,8 @@ export function SettingsSection({ title, children }: Props) {
 const styles = StyleSheet.create({
   section: { marginTop: spacing.xl },
   title: { marginBottom: spacing.sm, marginHorizontal: spacing.xs },
-  group: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  divider: { height: StyleSheet.hairlineWidth, marginStart: spacing.lg },
+  // Groupe plein, sans bordure (style Réglages iOS)
+  group: { borderRadius: radius.lg, borderCurve: 'continuous', overflow: 'hidden' },
+  // Filet aligné sur le texte des lignes (après l'icône)
+  divider: { height: StyleSheet.hairlineWidth, marginStart: spacing.lg + 24 + spacing.md },
 });

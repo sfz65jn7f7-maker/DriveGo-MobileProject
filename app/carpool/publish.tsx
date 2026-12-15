@@ -131,8 +131,8 @@ function PublishForm({ editing }: { editing: CarpoolTrip | null }) {
     <Screen scroll keyboard>
       <ScreenHeader title={editing ? t('screens.editTrip') : t('screens.publishTrip')} />
 
-      {text('from', t('carpool.from'), { leftIcon: 'radio-button-on-outline', placeholder: t('carpool.cityPlaceholder'), autoCapitalize: 'words' })}
-      {text('to', t('carpool.to'), { leftIcon: 'flag-outline', placeholder: t('carpool.cityPlaceholder'), autoCapitalize: 'words' })}
+      {text('from', t('carpool.from'), { leftIcon: 'smallcircle.filled.circle', placeholder: t('carpool.cityPlaceholder'), autoCapitalize: 'words' })}
+      {text('to', t('carpool.to'), { leftIcon: 'flag', placeholder: t('carpool.cityPlaceholder'), autoCapitalize: 'words' })}
 
       <AppText variant="label" color="textSecondary">{t('carpool.date')}</AppText>
       <ChipGroup
@@ -146,10 +146,10 @@ function PublishForm({ editing }: { editing: CarpoolTrip | null }) {
 
       <View style={styles.row}>
         <View style={styles.flex}>
-          {text('time', t('carpool.time'), { leftIcon: 'time-outline', placeholder: '08:00', keyboardType: 'numbers-and-punctuation', maxLength: 5 })}
+          {text('time', t('carpool.time'), { leftIcon: 'clock', placeholder: '08:00', keyboardType: 'numbers-and-punctuation', maxLength: 5 })}
         </View>
         <View style={styles.flex}>
-          {text('price', t('carpool.pricePerSeat'), { leftIcon: 'cash-outline', keyboardType: 'number-pad', maxLength: 4 })}
+          {text('price', t('carpool.pricePerSeat'), { leftIcon: 'banknote', keyboardType: 'number-pad', maxLength: 4 })}
         </View>
       </View>
       {pastError ? <AppText variant="caption" color="danger" style={styles.error}>{t('carpool.errors.past')}</AppText> : null}
@@ -166,7 +166,7 @@ function PublishForm({ editing }: { editing: CarpoolTrip | null }) {
         ))}
       </View>
 
-      <Button label={editing ? t('common.save') : t('carpool.publishButton')} icon="paper-plane-outline" onPress={submit} loading={publish.isPending || update.isPending} style={styles.submit} />
+      <Button label={editing ? t('common.save') : t('carpool.publishButton')} icon="paperplane" onPress={submit} loading={publish.isPending || update.isPending} style={styles.submit} />
     </Screen>
   );
 }

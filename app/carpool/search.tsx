@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { ChipGroup } from '@/components/ui/Chip';
+import { Chip, ChipGroup } from '@/components/ui/Chip';
 import { IconButton } from '@/components/ui/IconButton';
 import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/common/Screen';
@@ -55,7 +55,7 @@ export default function CarpoolSearchScreen() {
     setValue('to', from);
   };
 
-  const field = (name: 'from' | 'to', label: string, icon: 'radio-button-on-outline' | 'flag-outline') => (
+  const field = (name: 'from' | 'to', label: string, icon: 'smallcircle.filled.circle' | 'flag') => (
     <Controller
       control={control}
       name={name}
@@ -79,11 +79,11 @@ export default function CarpoolSearchScreen() {
       <ScreenHeader title={t('screens.carpoolSearch')} />
 
       <View>
-        {field('from', t('carpool.from'), 'radio-button-on-outline')}
+        {field('from', t('carpool.from'), 'smallcircle.filled.circle')}
         <View style={styles.swap}>
-          <IconButton icon="swap-vertical" variant="floating" color="primary" accessibilityLabel={t('carpool.swap')} onPress={swap} />
+          <IconButton icon="arrow.up.arrow.down" variant="filled" accessibilityLabel={t('carpool.swap')} onPress={swap} />
         </View>
-        {field('to', t('carpool.to'), 'flag-outline')}
+        {field('to', t('carpool.to'), 'flag')}
       </View>
 
       <AppText variant="label" color="textSecondary">{t('carpool.date')}</AppText>
@@ -94,15 +94,15 @@ export default function CarpoolSearchScreen() {
         <SeatSelector value={seats} onChange={setSeats} />
       </View>
 
-      <Button label={t('carpoolTab.search')} icon="search" onPress={handleSubmit(search)} />
+      <Button label={t('carpoolTab.search')} icon="magnifyingglass" onPress={handleSubmit(search)} />
 
       <AppText variant="label" color="textSecondary" style={styles.popularTitle}>{t('carpool.popular')}</AppText>
       <View style={styles.popular}>
         {POPULAR.map((p) => (
-          <Button
+          <Chip
             key={`${p.from}-${p.to}`}
             label={`${p.from} → ${p.to}`}
-            variant="secondary"
+            symbol="arrow.triangle.swap"
             onPress={() => search({ from: p.from, to: p.to })}
           />
         ))}
@@ -115,5 +115,5 @@ const styles = StyleSheet.create({
   swap: { position: 'absolute', end: spacing.sm, top: 58, zIndex: 1 },
   seats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: spacing.lg },
   popularTitle: { marginTop: spacing.xl, marginBottom: spacing.sm },
-  popular: { gap: spacing.sm, paddingBottom: spacing.xl },
+  popular: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingBottom: spacing.xl },
 });

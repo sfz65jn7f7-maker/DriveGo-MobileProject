@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { CodeInput } from '@/components/form/CodeInput';
+import { PageIntro } from '@/components/common/PageIntro';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { useRegistrationStore } from '@/features/auth/registration.store';
@@ -31,28 +31,31 @@ export default function Otp() {
   return (
     <Screen scroll keyboard>
       <ScreenHeader />
-      <AppText variant="title">{t('auth.otpTitle')}</AppText>
-      <AppText color="textSecondary" style={styles.subtitle}>
-        {t('auth.otpSubtitle', { phone })}
-      </AppText>
-      <Input
-        label={t('auth.otpCode')}
-        keyboardType="number-pad"
-        maxLength={6}
+      <PageIntro title={t('auth.otpTitle')} subtitle={t('auth.otpSubtitle', { phone })} />
+      <CodeInput
+        accessibilityLabel={t('auth.otpCode')}
         value={code}
         onChangeText={(v) => {
           setCode(v);
           setError(undefined);
         }}
         error={error}
-        leftIcon="keypad-outline"
       />
-      <Button label={t('auth.verify')} onPress={verify} loading={loading} disabled={code.length < 6} />
-      <Button label={t('auth.resend')} variant="ghost" onPress={() => void authService.resendRegistrationCode(phone).catch(() => setError(t('auth.errors.generic')))} />
+      <Button
+        label={t('auth.resend')}
+        variant="secondary"
+        fullWidth={false}
+        style={styles.resend}
+        onPress={() => void authService.resendRegistrationCode(phone).catch(() => setError(t('auth.errors.generic')))}
+      />
+      <View style={styles.flex} />
+      <Button label={t('auth.verify')} onPress={verify} loading={loading} disabled={code.length < 6} style={styles.cta} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  subtitle: { marginTop: spacing.xs, marginBottom: spacing.xl },
+  flex: { flex: 1 },
+  resend: { alignSelf: 'flex-start', minHeight: 40, paddingHorizontal: spacing.lg },
+  cta: { marginVertical: spacing.lg },
 });

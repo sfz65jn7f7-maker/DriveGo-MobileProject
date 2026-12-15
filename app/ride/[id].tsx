@@ -80,8 +80,8 @@ export default function RideDetailScreen() {
             </Card>
           ) : null}
 
-          <Button label={t('ride.rebook')} icon="refresh" onPress={rebook} />
-          <Button label={t('ride.reportProblem')} icon="help-buoy-outline" variant="ghost" onPress={() => router.push(ROUTES.help)} />
+          <Button label={t('ride.rebook')} icon="arrow.clockwise" onPress={rebook} />
+          <Button label={t('ride.reportProblem')} icon="lifepreserver" variant="ghost" onPress={() => router.push(ROUTES.help)} />
         </View>
       )}
     </Screen>

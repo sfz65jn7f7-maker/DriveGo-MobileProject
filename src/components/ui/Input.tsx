@@ -2,14 +2,15 @@ import { forwardRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import { I18nManager, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from './Icon';
+import type { IconName } from './Icon';
 import { AppText } from './AppText';
-import { useTheme, radius, spacing, fontSize } from '@/theme';
+import { useTheme, radius, spacing, fontSize, fonts } from '@/theme';
 
 type Props = TextInputProps & {
   label?: string;
   error?: string;
-  leftIcon?: React.ComponentProps<typeof Ionicons>['name'];
+  leftIcon?: IconName;
 };
 
 export const Input = forwardRef<ComponentRef<typeof TextInput>, Props>(
@@ -21,7 +22,8 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, Props>(
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(!!secureTextEntry);
 
-  const borderColor = error ? colors.danger : focused ? colors.primary : colors.border;
+  // Champ plein (comme l'accueil) : bordure visible seulement au focus ou en cas d'erreur
+  const borderColor = error ? colors.danger : focused ? colors.text : 'transparent';
 
   return (
     <View style={styles.wrapper}>
@@ -30,8 +32,8 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, Props>(
           {label}
         </AppText>
       ) : null}
-      <View style={[styles.field, { backgroundColor: colors.surface, borderColor }]}>
-        {leftIcon ? <Ionicons name={leftIcon} size={20} color={colors.textSecondary} /> : null}
+      <View style={[styles.field, { backgroundColor: colors.fill, borderColor }]}>
+        {leftIcon ? <Icon name={leftIcon} size={18} color={colors.textSecondary} weight="semibold" /> : null}
         <TextInput
           ref={ref}
           accessibilityLabel={label}
@@ -60,11 +62,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, Props>(
             accessibilityRole="button"
             accessibilityLabel={hidden ? 'Afficher le mot de passe' : 'Masquer le mot de passe'}
           >
-            <Ionicons
-              name={hidden ? 'eye-outline' : 'eye-off-outline'}
-              size={20}
-              color={colors.textSecondary}
-            />
+            <Icon name={hidden ? 'eye' : 'eye.slash'} size={18} color={colors.textSecondary} weight="semibold" />
           </Pressable>
         ) : null}
       </View>
@@ -84,12 +82,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    minHeight: 52,
+    minHeight: 54,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderCurve: 'continuous',
     borderWidth: 1,
   },
-  input: { flex: 1, fontSize: fontSize.md, paddingVertical: spacing.md },
+  input: { flex: 1, fontSize: fontSize.md, fontFamily: fonts.regular, paddingVertical: spacing.md },
   error: { marginTop: spacing.xs },
 });

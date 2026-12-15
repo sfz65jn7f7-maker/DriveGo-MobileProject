@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
@@ -23,7 +23,7 @@ export function TripCard({ trip, onPress }: Props) {
         <AppText variant="caption" color="textSecondary" style={styles.flex}>
           {formatDateTime(trip.departureAt, i18n.language)}
         </AppText>
-        <AppText variant="heading" color="primary">{formatPrice(trip.pricePerSeat)}</AppText>
+        <AppText variant="heading" style={styles.tabular}>{formatPrice(trip.pricePerSeat)}</AppText>
       </View>
       <View style={styles.route}>
         <RouteSummary from={trip.from} to={trip.to} compact />
@@ -33,7 +33,7 @@ export function TripCard({ trip, onPress }: Props) {
         <AppText variant="caption" style={styles.flex}>
           {trip.driver.name} · ★ {trip.driver.rating.toFixed(1)}
         </AppText>
-        <Ionicons name="person-outline" size={14} color={full ? colors.danger : colors.textSecondary} />
+        <Icon name="person" size={14} color={full ? colors.danger : colors.textSecondary} />
         <AppText variant="caption" color={full ? 'danger' : 'textSecondary'}>
           {full ? t('carpool.full') : t('carpool.seatsLeft', { count: trip.seatsAvailable })}
         </AppText>
@@ -44,6 +44,7 @@ export function TripCard({ trip, onPress }: Props) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  tabular: { fontVariant: ['tabular-nums'] },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   route: { marginTop: spacing.md },
   footer: {

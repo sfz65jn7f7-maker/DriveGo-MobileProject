@@ -42,16 +42,16 @@ export default function SecurityScreen() {
     <Screen scroll keyboard>
       <ScreenHeader title={t('screens.security')} />
       <AppText variant="subheading" style={styles.title}>{t('settings.changePassword')}</AppText>
-      <FormField control={control} name="current" label={t('security.current')} leftIcon="lock-closed-outline" secureTextEntry />
-      <FormField control={control} name="password" label={t('forgot.newPassword')} leftIcon="key-outline" secureTextEntry />
-      <FormField control={control} name="confirm" label={t('forgot.confirmPassword')} leftIcon="key-outline" secureTextEntry />
+      <FormField control={control} name="current" label={t('security.current')} leftIcon="lock" secureTextEntry />
+      <FormField control={control} name="password" label={t('forgot.newPassword')} leftIcon="key" secureTextEntry />
+      <FormField control={control} name="confirm" label={t('forgot.confirmPassword')} leftIcon="key" secureTextEntry />
       <AppText variant="caption" color="textSecondary" style={styles.hint}>{t('security.hint')}</AppText>
       {error ? <AppText color="danger" style={styles.hint}>{error}</AppText> : null}
       <Button label={t('common.save')} onPress={submit} loading={formState.isSubmitting} />
 
       <SettingsSection title={t('security.more')}>
-        <SettingsRow icon="phone-portrait-outline" label={t('security.devices')} value={t('security.thisDevice')} />
-        <SettingsRow icon="alert-circle-outline" label={t('settings.emergencyContacts')} onPress={() => router.push(ROUTES.settings.emergencyContacts)} />
+        <SettingsRow icon="iphone" label={t('security.devices')} value={t('security.thisDevice')} />
+        <SettingsRow icon="exclamationmark.circle" label={t('settings.emergencyContacts')} onPress={() => router.push(ROUTES.settings.emergencyContacts)} />
       </SettingsSection>
     </Screen>
   );

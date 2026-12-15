@@ -1,9 +1,9 @@
 import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
 import { AppText } from '@/components/ui/AppText';
 import { useTheme, layout, spacing } from '@/theme';
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 type Props = {
   icon?: IconName;
@@ -20,11 +20,11 @@ type Props = {
 export function SettingsRow({ icon, label, value, onPress, selected, destructive, right }: Props) {
   const { colors } = useTheme();
   const tint = destructive ? colors.danger : colors.text;
-  const chevron = I18nManager.isRTL ? 'chevron-back' : 'chevron-forward';
+  const chevron = I18nManager.isRTL ? 'chevron.backward' : 'chevron.forward';
 
   const content = (
     <View style={styles.row}>
-      {icon ? <Ionicons name={icon} size={22} color={destructive ? colors.danger : colors.primary} /> : null}
+      {icon ? <Icon name={icon} size={20} color={destructive ? colors.danger : colors.text} weight="medium" style={styles.icon} /> : null}
       <AppText style={[styles.label, { color: tint }]} numberOfLines={2}>
         {label}
       </AppText>
@@ -33,10 +33,10 @@ export function SettingsRow({ icon, label, value, onPress, selected, destructive
           {value}
         </AppText>
       ) : null}
-      {selected ? <Ionicons name="checkmark" size={22} color={colors.primary} /> : null}
+      {selected ? <Icon name="checkmark" size={18} color={colors.text} weight="bold" /> : null}
       {right}
       {onPress && !destructive && !selected && !right ? (
-        <Ionicons name={chevron} size={18} color={colors.textSecondary} />
+        <Icon name={chevron} size={14} color={colors.textSecondary} weight="semibold" />
       ) : null}
     </View>
   );
@@ -64,5 +64,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   label: { flex: 1 },
+  icon: { width: 24 },
   value: { maxWidth: '40%' },
 });

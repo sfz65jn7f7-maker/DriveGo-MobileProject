@@ -8,7 +8,7 @@ export function ThemeToggle() {
   const { t } = useTranslation();
   return (
     <IconButton
-      icon={isDark ? 'sunny-outline' : 'moon-outline'}
+      icon={isDark ? 'sun.max' : 'moon'}
       onPress={toggle}
       accessibilityLabel={isDark ? t('settings.switchToLight') : t('settings.switchToDark')}
     />

@@ -64,7 +64,7 @@ export default function CarpoolResultsScreen() {
           }
           ListEmptyComponent={
             <EmptyState
-              icon="car-outline"
+              icon="car"
               title={t('carpool.noResults')}
               message={t('carpool.noResultsHint')}
               actionLabel={t('carpool.editSearch')}

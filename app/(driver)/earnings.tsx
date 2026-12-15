@@ -48,14 +48,15 @@ export default function EarningsScreen() {
             ]}
           />
 
-          <Card elevated style={styles.total}>
-            <AppText color="textSecondary">{t('earnings.total')}</AppText>
+          {/* Total en chiffre héros, sans carte */}
+          <View style={styles.total}>
+            <AppText variant="label" color="textSecondary">{t('earnings.total')}</AppText>
             {isLoading || !data ? (
-              <Skeleton width={160} height={40} />
+              <Skeleton width={180} height={50} />
             ) : (
-              <AppText variant="title" color="primary">{formatPrice(data[period])}</AppText>
+              <AppText variant="display">{formatPrice(data[period])}</AppText>
             )}
-          </Card>
+          </View>
 
           <View style={styles.stats}>
             <Card style={styles.stat}>
@@ -72,7 +73,7 @@ export default function EarningsScreen() {
             <View style={styles.chartHead}>
               <AppText variant="subheading">{t('earnings.last7Days')}</AppText>
               {data && selected !== null ? (
-                <AppText variant="label" color="primary">{formatPrice(data.daily[selected].amount)}</AppText>
+                <AppText variant="subheading" style={styles.tabular}>{formatPrice(data.daily[selected].amount)}</AppText>
               ) : null}
             </View>
             <View style={styles.chart} accessibilityRole="image" accessibilityLabel={t('earnings.last7Days')}>
@@ -87,11 +88,11 @@ export default function EarningsScreen() {
                         styles.bar,
                         {
                           height: Math.max(4, (d.amount / max) * CHART_HEIGHT),
-                          backgroundColor: active || isToday ? colors.primary : `${colors.primary}55`,
+                          backgroundColor: active || isToday ? colors.text : `${colors.textSecondary}55`,
                         },
                       ]}
                     />
-                    <AppText variant="caption" color={isToday ? 'primary' : 'textSecondary'} numberOfLines={1}>
+                    <AppText variant="caption" color={isToday || active ? 'text' : 'textSecondary'} numberOfLines={1}>
                       {d.date ? formatWeekday(d.date, i18n.language) : ''}
                     </AppText>
                   </View>
@@ -110,12 +111,13 @@ export default function EarningsScreen() {
 const styles = StyleSheet.create({
   padded: { paddingHorizontal: layout.screenPadding },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
-  total: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xl },
+  total: { gap: spacing.xs, paddingTop: spacing.lg, paddingBottom: spacing.sm },
+  tabular: { fontVariant: ['tabular-nums'] },
   stats: { flexDirection: 'row', gap: spacing.md },
   stat: { flex: 1, gap: spacing.xs },
   chartHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.lg },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, height: CHART_HEIGHT + 24 },
   barCol: { flex: 1, alignItems: 'center', gap: spacing.xs },
-  bar: { width: '70%', borderRadius: radius.sm },
+  bar: { width: '70%', borderRadius: radius.sm, borderCurve: 'continuous' },
   note: { textAlign: 'center' },
 });

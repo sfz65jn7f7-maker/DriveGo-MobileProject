@@ -6,6 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { AppModal } from '@/components/ui/AppModal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Icon } from '@/components/ui/Icon';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorView } from '@/components/common/ErrorView';
@@ -17,7 +18,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { useAcceptRequest, useCounterOffer, useDeclineRequest, useDriverStore, useIncomingRequests } from '@/features/driver';
 import { driverService } from '@/services/driver.service';
 import { ROUTES } from '@/constants/routes';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 import type { RideRequest } from '@/types';
 import { formatDistance, formatPrice } from '@/utils/format';
 
@@ -60,7 +61,7 @@ export default function RequestsScreen() {
       <Screen edges={['top', 'left', 'right']}>
         <ScreenHeader title={t('screens.requests')} showBack={false} showAvatar />
         <EmptyState
-          icon="moon-outline"
+          icon="moon"
           title={t('driver.offline')}
           message={t('driver.offlineHint')}
           actionLabel={t('driver.goOnline')}
@@ -85,20 +86,23 @@ export default function RequestsScreen() {
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refresh} tintColor={colors.primary} />}
           ListHeaderComponent={
             activeRequest ? (
-              <Card elevated onPress={() => router.push(ROUTES.driver.ride)} style={styles.resume}>
+              <Card onPress={() => router.push(ROUTES.driver.ride)} style={styles.resume}>
+                <View style={[styles.live, { backgroundColor: colors.brand }]}>
+                  <Icon name="car.fill" size={16} color={colors.onBrand} weight="semibold" />
+                </View>
                 <View style={styles.flex}>
                   <AppText variant="subheading">{t('driver.resumeRide')}</AppText>
-                  <AppText variant="caption" color="textSecondary">
+                  <AppText variant="caption" color="textSecondary" numberOfLines={1}>
                     {activeRequest.passengerName} · {activeRequest.pickup.title} → {activeRequest.destination.title}
                   </AppText>
                 </View>
-                <AppText variant="label" color="primary">{t('driver.resume')}</AppText>
+                <Icon name="chevron.forward" size={14} color={colors.textSecondary} weight="semibold" />
               </Card>
             ) : undefined
           }
           ListEmptyComponent={
             <EmptyState
-              icon="hourglass-outline"
+              icon="hourglass"
               title={t('requests.empty')}
               message={t('requests.emptyHint')}
               actionLabel={t('requests.refresh')}
@@ -107,13 +111,16 @@ export default function RequestsScreen() {
           }
           renderItem={({ item }) => (
             <Card>
+              {/* Prix proposé en héros, comme sur les offres côté passager */}
               <View style={styles.head}>
-                <Avatar name={item.passengerName} size={40} />
                 <View style={styles.flex}>
-                  <AppText variant="subheading">{item.passengerName}</AppText>
+                  <AppText variant="display" style={styles.price}>{formatPrice(item.proposedPrice)}</AppText>
                   <AppText variant="caption" color="textSecondary">{formatDistance(item.distanceKm)}</AppText>
                 </View>
-                <AppText variant="heading" color="primary">{formatPrice(item.proposedPrice)}</AppText>
+                <View style={styles.passenger}>
+                  <Avatar name={item.passengerName} size={40} />
+                  <AppText variant="caption" numberOfLines={1}>{item.passengerName}</AppText>
+                </View>
               </View>
               <RouteSummary from={item.pickup.title} to={item.destination.title} compact />
               <View style={styles.actions}>
@@ -169,7 +176,10 @@ export default function RequestsScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { gap: spacing.md, paddingVertical: spacing.md, flexGrow: 1 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.lg },
+  price: { fontSize: 36, lineHeight: 42 },
+  passenger: { alignItems: 'center', gap: spacing.xs, maxWidth: 96 },
+  live: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   actions: { gap: spacing.sm, marginTop: spacing.lg },
   row: { flexDirection: 'row', gap: spacing.sm },
   resume: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

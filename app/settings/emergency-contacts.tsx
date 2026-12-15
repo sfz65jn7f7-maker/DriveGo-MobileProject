@@ -51,7 +51,7 @@ export default function EmergencyContactsScreen() {
       <AppText color="textSecondary" style={styles.intro}>{t('contacts.intro')}</AppText>
 
       {contacts.length === 0 && !adding ? (
-        <EmptyState icon="people-outline" title={t('contacts.empty')} message={t('contacts.emptyHint')} />
+        <EmptyState icon="person.2" title={t('contacts.empty')} message={t('contacts.emptyHint')} />
       ) : (
         <View style={styles.list}>
           {contacts.map((c) => (
@@ -62,8 +62,8 @@ export default function EmergencyContactsScreen() {
                   <AppText variant="subheading">{c.name}</AppText>
                   <AppText color="textSecondary">{c.phone}</AppText>
                 </View>
-                <IconButton icon="call-outline" color="primary" accessibilityLabel={t('ride.call')} onPress={() => void Linking.openURL(`tel:${c.phone}`)} />
-                <IconButton icon="trash-outline" color="danger" accessibilityLabel={t('common.delete')} onPress={() => confirmRemove(c.id, c.name)} />
+                <IconButton icon="phone" color="primary" accessibilityLabel={t('ride.call')} onPress={() => void Linking.openURL(`tel:${c.phone}`)} />
+                <IconButton icon="trash" color="danger" accessibilityLabel={t('common.delete')} onPress={() => confirmRemove(c.id, c.name)} />
               </View>
             </Card>
           ))}
@@ -72,19 +72,19 @@ export default function EmergencyContactsScreen() {
 
       {adding ? (
         <Card style={styles.form}>
-          <FormField control={control} name="name" label={t('auth.fullName')} leftIcon="person-outline" autoCapitalize="words" />
-          <FormField control={control} name="phone" label={t('auth.phone')} leftIcon="call-outline" keyboardType="phone-pad" placeholder={t('auth.phonePlaceholder')} />
+          <FormField control={control} name="name" label={t('auth.fullName')} leftIcon="person" autoCapitalize="words" />
+          <FormField control={control} name="phone" label={t('auth.phone')} leftIcon="phone" keyboardType="phone-pad" placeholder={t('auth.phonePlaceholder')} />
           <Button label={t('common.save')} onPress={save} />
           <Button label={t('common.cancel')} variant="ghost" onPress={() => setAdding(false)} />
         </Card>
       ) : contacts.length < MAX_CONTACTS ? (
-        <Button label={t('contacts.add')} icon="person-add-outline" variant="secondary" onPress={() => setAdding(true)} style={styles.add} />
+        <Button label={t('contacts.add')} icon="person.badge.plus" variant="secondary" onPress={() => setAdding(true)} style={styles.add} />
       ) : (
         <AppText variant="caption" color="textSecondary" style={styles.add}>{t('contacts.max', { count: MAX_CONTACTS })}</AppText>
       )}
 
       <SettingsSection>
-        <SettingsSwitch icon="share-social-outline" label={t('settings.autoShareTrip')} value={autoShare} onValueChange={setAutoShare} />
+        <SettingsSwitch icon="square.and.arrow.up" label={t('settings.autoShareTrip')} value={autoShare} onValueChange={setAutoShare} />
       </SettingsSection>
       <View style={{ height: spacing.xxl }} />
     </Screen>

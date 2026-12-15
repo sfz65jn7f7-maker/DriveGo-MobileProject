@@ -81,7 +81,7 @@ export default function CompletedScreen() {
               onChangeText={setComment}
               multiline
               maxLength={300}
-              leftIcon="chatbox-ellipses-outline"
+              leftIcon="text.bubble"
             />
           ) : null}
         </View>

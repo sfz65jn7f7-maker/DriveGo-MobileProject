@@ -1,8 +1,8 @@
 import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
-import { Button } from '@/components/ui/Button';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorView } from '@/components/common/ErrorView';
@@ -14,11 +14,11 @@ import type { AppNotification } from '@/types';
 import { isSameDay } from '@/utils/date';
 import { formatDateTime } from '@/utils/format';
 
-const ICONS: Record<AppNotification['type'], React.ComponentProps<typeof Ionicons>['name']> = {
-  ride: 'car-outline',
-  carpool: 'people-outline',
-  promo: 'pricetag-outline',
-  system: 'information-circle-outline',
+const ICONS: Record<AppNotification['type'], IconName> = {
+  ride: 'car',
+  carpool: 'person.2',
+  promo: 'tag',
+  system: 'info.circle',
 };
 
 /** Libellé relatif : « il y a 5 min », « il y a 3 h », sinon la date. */
@@ -46,7 +46,13 @@ export default function NotificationsScreen() {
     <Screen>
       <ScreenHeader
         title={t('screens.notifications')}
-        right={hasUnread ? <Button label={t('notifications.markAll')} variant="ghost" fullWidth={false} onPress={() => markAll.mutate()} /> : undefined}
+        right={
+          hasUnread ? (
+            <Pressable onPress={() => markAll.mutate()} hitSlop={12} accessibilityRole="button">
+              <AppText variant="label">{t('notifications.markAll')}</AppText>
+            </Pressable>
+          ) : undefined
+        }
       />
       {isLoading ? (
         <ListSkeleton count={4} />
@@ -58,32 +64,29 @@ export default function NotificationsScreen() {
           keyExtractor={(n) => n.id}
           contentContainerStyle={styles.list}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.primary} />}
-          ListEmptyComponent={<EmptyState icon="notifications-off-outline" title={t('notifications.empty')} />}
+          ListEmptyComponent={<EmptyState icon="bell.slash" title={t('notifications.empty')} />}
+          ItemSeparatorComponent={() => <View style={[styles.divider, { backgroundColor: colors.border }]} />}
           renderItem={({ item }) => (
+            // Ligne plate (style Notifications iOS) : non lue = titre en gras + pastille bleue
             <Pressable
               onPress={() => !item.read && markRead.mutate(item.id)}
               accessibilityRole="button"
               accessibilityLabel={`${item.read ? '' : t('notifications.unread') + ', '}${item.title}. ${item.body}`}
-              style={({ pressed }) => [
-                styles.item,
-                {
-                  backgroundColor: item.read ? colors.surface : `${colors.primary}14`,
-                  borderColor: item.read ? colors.border : `${colors.primary}55`,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}
+              style={({ pressed }) => [styles.item, { opacity: pressed ? 0.6 : 1 }]}
             >
-              <View style={[styles.icon, { backgroundColor: colors.background }]}>
-                <Ionicons name={ICONS[item.type]} size={20} color={colors.primary} />
+              <View style={[styles.icon, { backgroundColor: colors.fill }]}>
+                <Icon name={ICONS[item.type]} size={18} color={colors.text} weight="semibold" />
               </View>
               <View style={styles.flex}>
                 <View style={styles.head}>
-                  <AppText variant="subheading" style={styles.flex} numberOfLines={1}>{item.title}</AppText>
-                  {!item.read ? <View style={[styles.dot, { backgroundColor: colors.primary }]} /> : null}
+                  <AppText variant={item.read ? 'body' : 'subheading'} style={styles.flex} numberOfLines={1}>
+                    {item.title}
+                  </AppText>
+                  <AppText variant="caption" color="textSecondary">{relative(item.createdAt)}</AppText>
                 </View>
-                <AppText color="textSecondary">{item.body}</AppText>
-                <AppText variant="caption" color="textSecondary" style={styles.time}>{relative(item.createdAt)}</AppText>
+                <AppText variant="caption" color="textSecondary" numberOfLines={3}>{item.body}</AppText>
               </View>
+              <View style={[styles.dot, { backgroundColor: item.read ? 'transparent' : colors.brand }]} />
             </Pressable>
           )}
         />
@@ -94,10 +97,10 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  list: { gap: spacing.sm, paddingVertical: spacing.md, flexGrow: 1 },
-  item: { flexDirection: 'row', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
+  list: { paddingVertical: spacing.sm, flexGrow: 1 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg },
   icon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  head: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm, marginBottom: 2 },
   dot: { width: 8, height: 8, borderRadius: radius.pill },
-  time: { marginTop: spacing.xs },
+  divider: { height: StyleSheet.hairlineWidth, marginStart: 40 + spacing.md },
 });

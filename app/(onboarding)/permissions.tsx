@@ -1,23 +1,24 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { Icon } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
+import { PressableScale } from '@/components/ui/PressableScale';
+import { PageIntro } from '@/components/common/PageIntro';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
 import { requestForegroundPermission } from '@/features/location/location.permissions';
 import { useSettingsStore } from '@/features/settings/settings.store';
 import { ROUTES } from '@/constants/routes';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 
 export default function Permissions() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { colors } = useTheme();
   const setOnboardingDone = useSettingsStore((s) => s.setOnboardingDone);
   const [locationOk, setLocationOk] = useState(false);
   const [notifOk, setNotifOk] = useState(false);
@@ -39,34 +40,26 @@ export default function Permissions() {
   return (
     <Screen scroll>
       <ScreenHeader />
-      <View style={styles.intro}>
-        <AppText variant="title">{t('permissions.title')}</AppText>
-        <AppText color="textSecondary">{t('permissions.subtitle')}</AppText>
+      <PageIntro title={t('permissions.title')} subtitle={t('permissions.subtitle')} />
+
+      <View style={styles.list}>
+        <PermissionRow
+          icon="location.fill"
+          title={t('permissions.locationTitle')}
+          desc={t('permissions.locationDesc')}
+          granted={locationOk}
+          allowLabel={t('permissions.allow')}
+          onAllow={askLocation}
+        />
+        <PermissionRow
+          icon="bell.fill"
+          title={t('permissions.notificationsTitle')}
+          desc={t('permissions.notificationsDesc')}
+          granted={notifOk}
+          allowLabel={t('permissions.allow')}
+          onAllow={askNotifications}
+        />
       </View>
-
-      <Card style={styles.card}>
-        <Ionicons name="location-outline" size={32} color={colors.primary} />
-        <AppText variant="subheading">{t('permissions.locationTitle')}</AppText>
-        <AppText color="textSecondary">{t('permissions.locationDesc')}</AppText>
-        <Button
-          label={locationOk ? t('permissions.allowed') : t('permissions.allow')}
-          variant={locationOk ? 'secondary' : 'primary'}
-          disabled={locationOk}
-          onPress={askLocation}
-        />
-      </Card>
-
-      <Card style={styles.card}>
-        <Ionicons name="notifications-outline" size={32} color={colors.primary} />
-        <AppText variant="subheading">{t('permissions.notificationsTitle')}</AppText>
-        <AppText color="textSecondary">{t('permissions.notificationsDesc')}</AppText>
-        <Button
-          label={notifOk ? t('permissions.allowed') : t('permissions.allow')}
-          variant={notifOk ? 'secondary' : 'primary'}
-          disabled={notifOk}
-          onPress={askNotifications}
-        />
-      </Card>
 
       <View style={styles.footer}>
         <Button label={t('common.continue')} onPress={finish} />
@@ -75,8 +68,51 @@ export default function Permissions() {
   );
 }
 
+type RowProps = {
+  icon: IconName;
+  title: string;
+  desc: string;
+  granted: boolean;
+  allowLabel: string;
+  onAllow: () => void;
+};
+
+/** Une autorisation : icône, explication, et pastille « Autoriser » qui devient une coche. */
+function PermissionRow({ icon, title, desc, granted, allowLabel, onAllow }: RowProps) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.row}>
+      <View style={[styles.icon, { backgroundColor: colors.fill }]}>
+        <Icon name={icon} size={22} color={colors.text} weight="semibold" />
+      </View>
+      <View style={styles.texts}>
+        <AppText variant="subheading">{title}</AppText>
+        <AppText variant="caption" color="textSecondary">{desc}</AppText>
+      </View>
+      {granted ? (
+        <View style={[styles.done, { backgroundColor: colors.success }]} accessibilityLabel={title}>
+          <Icon name="checkmark" size={16} color={colors.onPrimary} weight="bold" />
+        </View>
+      ) : (
+        <PressableScale
+          onPress={onAllow}
+          accessibilityRole="button"
+          accessibilityLabel={`${allowLabel} : ${title}`}
+          style={[styles.allow, { backgroundColor: colors.primary }]}
+        >
+          <AppText variant="label" color="onPrimary">{allowLabel}</AppText>
+        </PressableScale>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  intro: { gap: spacing.sm, marginBottom: spacing.xl },
-  card: { gap: spacing.sm, marginBottom: spacing.lg },
+  list: { gap: spacing.xl },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  icon: { width: 48, height: 48, borderRadius: radius.md, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  texts: { flex: 1, gap: 2 },
+  allow: { minHeight: 36, paddingHorizontal: spacing.lg, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  done: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   footer: { marginTop: 'auto', paddingVertical: spacing.lg },
 });

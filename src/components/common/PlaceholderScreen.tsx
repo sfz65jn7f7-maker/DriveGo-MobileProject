@@ -9,7 +9,7 @@ export function PlaceholderScreen({ titleKey, back = true }: { titleKey: string;
   return (
     <Screen edges={back ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}>
       <ScreenHeader title={t(titleKey)} showBack={back} showAvatar={!back} />
-      <EmptyState icon="construct-outline" title={t(titleKey)} message={t('common.comingSoon')} />
+      <EmptyState icon="wrench.and.screwdriver" title={t(titleKey)} message={t('common.comingSoon')} />
     </Screen>
   );
 }

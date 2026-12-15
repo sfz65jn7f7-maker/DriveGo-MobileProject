@@ -1,10 +1,9 @@
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/common/Screen';
-import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useLogout } from '@/features/auth/useLogout';
 import { useDriverGate } from '@/features/driver/useDriverGate';
@@ -19,16 +18,15 @@ export default function PendingValidation() {
   const { confirmLogout } = useLogout();
 
   const key = status === 'rejected' ? 'rejected' : status === 'suspended' ? 'suspended' : 'pending';
-  const icon = key === 'pending' ? 'hourglass-outline' : 'alert-circle-outline';
+  const icon = key === 'pending' ? 'hourglass' : 'exclamationmark.circle';
 
   return (
     <Screen>
-      <View style={styles.top}>
-        <ThemeToggle />
-      </View>
       <View style={styles.center}>
-        <Ionicons name={icon} size={72} color={key === 'pending' ? colors.warning : colors.danger} />
-        <AppText variant="heading" style={styles.text}>
+        <View style={[styles.badge, { backgroundColor: colors.fill }]}>
+          <Icon name={icon} size={34} color={key === 'pending' ? colors.warning : colors.danger} weight="semibold" />
+        </View>
+        <AppText variant="title" style={styles.text}>
           {t(`driverStatus.${key}Title`)}
         </AppText>
         <AppText color="textSecondary" style={styles.text}>
@@ -50,8 +48,8 @@ export default function PendingValidation() {
 }
 
 const styles = StyleSheet.create({
-  top: { alignItems: 'flex-end' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.xl },
-  text: { textAlign: 'center' },
+  badge: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  text: { textAlign: 'center', maxWidth: 320 },
   footer: { gap: spacing.sm, paddingBottom: spacing.lg },
 });

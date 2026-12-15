@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Badge } from '@/components/ui/Badge';
@@ -16,11 +17,11 @@ import type { DocumentStatus, DocumentType } from '@/types';
 import { notify } from '@/utils/dialog';
 import { formatDateTime } from '@/utils/format';
 
-const ICONS: Record<DocumentType, React.ComponentProps<typeof Ionicons>['name']> = {
-  license: 'card-outline',
-  registration: 'document-text-outline',
-  insurance: 'shield-checkmark-outline',
-  idCard: 'person-circle-outline',
+const ICONS: Record<DocumentType, IconName> = {
+  license: 'creditcard',
+  registration: 'doc.text',
+  insurance: 'checkmark.shield',
+  idCard: 'person.crop.circle',
 };
 
 const TONES: Record<DocumentStatus, 'success' | 'warning' | 'danger' | 'neutral'> = {
@@ -52,7 +53,7 @@ export default function DocumentsScreen() {
         <ScreenHeader title={t('screens.documents')} />
       </View>
       <ScrollView contentContainerStyle={[styles.padded, styles.content]}>
-        <Card elevated>
+        <Card>
           <AppText variant="subheading">{t('documents.progress', { done, total })}</AppText>
           <View style={[styles.track, { backgroundColor: colors.border }]}>
             <View style={[styles.fill, { width: `${(done / total) * 100}%`, backgroundColor: colors.success }]} />
@@ -68,8 +69,8 @@ export default function DocumentsScreen() {
           data?.map((doc) => (
             <Card key={doc.type}>
               <View style={styles.row}>
-                <View style={[styles.icon, { backgroundColor: colors.background }]}>
-                  <Ionicons name={ICONS[doc.type]} size={22} color={colors.primary} />
+                <View style={[styles.icon, { backgroundColor: colors.fill }]}>
+                  <Icon name={ICONS[doc.type]} size={20} color={colors.text} weight="semibold" />
                 </View>
                 <View style={styles.flex}>
                   <AppText variant="subheading">{t(`documents.types.${doc.type}`)}</AppText>
@@ -82,7 +83,7 @@ export default function DocumentsScreen() {
               {doc.status === 'missing' || doc.status === 'rejected' ? (
                 <Button
                   label={t('documents.upload')}
-                  icon="cloud-upload-outline"
+                  icon="icloud.and.arrow.up"
                   variant="secondary"
                   onPress={() => onUpload(doc.type)}
                   loading={upload.isPending && upload.variables === doc.type}
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
   track: { height: 6, borderRadius: radius.pill, overflow: 'hidden', marginVertical: spacing.sm },
   fill: { height: 6, borderRadius: radius.pill },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  icon: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 44, height: 44, borderRadius: radius.md, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
   action: { marginTop: spacing.md },
   section: { marginTop: spacing.md, marginHorizontal: spacing.xs },
 });

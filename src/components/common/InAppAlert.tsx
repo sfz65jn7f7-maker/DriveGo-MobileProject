@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInUp, SlideOutUp, useReducedMotion } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { useAlertStore } from '@/features/notifications/alert.store';
 import { duration, easing, layout, radius, shadows, spacing, useTheme } from '@/theme';
 
-const ICONS = { ride: 'car-sport', request: 'flash', message: 'chatbubble-ellipses' } as const;
+const ICONS = { ride: 'car.fill', request: 'bolt.fill', message: 'ellipsis.bubble.fill' } as const;
 const DURATION_MS = 4500;
 
 // Entre et sort par le haut ; sortie ~20 % plus rapide que l'entrée.
@@ -56,7 +56,7 @@ export function InAppAlert() {
         style={[styles.card, { backgroundColor: colors.surfaceElevated, borderColor: colors.border }, shadows.lg]}
       >
         <View style={[styles.icon, { backgroundColor: `${tint}22` }]}>
-          <Ionicons name={ICONS[alert.kind]} size={22} color={tint} />
+          <Icon name={ICONS[alert.kind]} size={20} color={tint} weight="semibold" />
         </View>
         <View style={styles.texts}>
           <AppText variant="subheading" numberOfLines={1}>{alert.title}</AppText>

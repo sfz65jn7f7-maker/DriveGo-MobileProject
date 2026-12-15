@@ -10,13 +10,14 @@ import { MinimizeButton } from '@/components/ride/MinimizeButton';
 import { ReasonModal } from '@/components/ride/ReasonModal';
 import { RideMap } from '@/components/ride/RideMap';
 import { RideStatusSheet } from '@/components/ride/RideStatusSheet';
+import { RideProgress } from '@/components/ride/RideProgress';
 import { RouteSummary } from '@/components/ride/RouteSummary';
 import { useDriverStore } from '@/features/driver';
 import { DRIVER_TO_PICKUP_MS, DRIVER_TRIP_MS, useRouteSimulation } from '@/features/ride';
 import { useSettingsStore } from '@/features/settings/settings.store';
 import { config } from '@/constants/config';
 import { ROUTES } from '@/constants/routes';
-import { radius, spacing, useTheme } from '@/theme';
+import { spacing } from '@/theme';
 import { ask, notify as showMessage } from '@/utils/dialog';
 import { formatPrice } from '@/utils/format';
 import { offset } from '@/utils/geo';
@@ -49,7 +50,6 @@ const mmss = (ms: number) => {
 export default function DriverRideScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { colors } = useTheme();
   const request = useDriverStore((s) => s.activeRequest);
   const acceptedAt = useDriverStore((s) => s.acceptedAt);
   const boardedAt = useDriverStore((s) => s.boardedAt);
@@ -128,9 +128,7 @@ export default function DriverRideScreen() {
 
       <RideStatusSheet title={titles[phase]} subtitle={subtitle}>
         {phase !== 'done' && phase !== 'atPickup' ? (
-          <View style={[styles.progress, { backgroundColor: colors.border }]}>
-            <View style={[styles.bar, { backgroundColor: colors.primary, width: `${Math.round(progress * 100)}%` }]} />
-          </View>
+          <RideProgress progress={progress} />
         ) : null}
 
         <View style={styles.passenger}>
@@ -139,30 +137,30 @@ export default function DriverRideScreen() {
             <AppText variant="subheading">{request.passengerName}</AppText>
             <AppText variant="caption" color="textSecondary">{t('roles.passenger')}</AppText>
           </View>
-          <AppText variant="heading" color="primary">{formatPrice(request.proposedPrice)}</AppText>
+          <AppText variant="heading" style={styles.price}>{formatPrice(request.proposedPrice)}</AppText>
         </View>
 
         {phase === 'done' ? (
           <>
             <RouteSummary from={request.pickup.title} to={request.destination.title} compact />
             <AppText color="textSecondary">{t('driverRide.collectCash', { price: formatPrice(request.proposedPrice) })}</AppText>
-            <Button label={t('driverRide.finish')} icon="checkmark-circle-outline" onPress={close} />
+            <Button label={t('driverRide.finish')} icon="checkmark.circle" onPress={close} />
           </>
         ) : (
           <>
             <View style={styles.actions}>
-              <IconButton icon="call-outline" variant="filled" color="primary" accessibilityLabel={t('ride.call')} onPress={() => void Linking.openURL('tel:0600000000')} />
+              <IconButton icon="phone" variant="filled" color="primary" accessibilityLabel={t('ride.call')} onPress={() => void Linking.openURL('tel:0600000000')} />
               <IconButton
-                icon="chatbubble-ellipses-outline"
+                icon="ellipsis.bubble"
                 variant="filled"
                 color="primary"
                 accessibilityLabel={t('ride.message')}
                 onPress={() => router.push(ROUTES.chat(request.id, request.passengerName))}
               />
-              <IconButton icon="navigate-outline" variant="filled" color="primary" accessibilityLabel={t('driverRide.navigate')} onPress={openNavigation} />
+              <IconButton icon="arrow.triangle.turn.up.right.diamond" variant="filled" color="primary" accessibilityLabel={t('driverRide.navigate')} onPress={openNavigation} />
               <View style={styles.flex}>
                 {phase === 'atPickup' ? (
-                  <Button label={t('driverRide.passengerOnBoard')} icon="play" onPress={setBoarded} />
+                  <Button label={t('driverRide.passengerOnBoard')} icon="play.fill" onPress={setBoarded} />
                 ) : phase === 'toPickup' ? (
                   <Button label={t('ride.cancelRide')} variant="secondary" onPress={() => setCancelOpen(true)} />
                 ) : null}
@@ -174,7 +172,7 @@ export default function DriverRideScreen() {
                   <Button
                     label={canNoShow ? t('driverRide.noShow') : t('driverRide.noShowIn', { time: mmss(NO_SHOW_WAIT_MS - waited) })}
                     variant="secondary"
-                    icon="person-remove-outline"
+                    icon="person.badge.minus"
                     onPress={() => void noShow()}
                     disabled={!canNoShow}
                   />
@@ -203,8 +201,7 @@ export default function DriverRideScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  progress: { height: 4, borderRadius: radius.pill, overflow: 'hidden' },
-  bar: { height: 4, borderRadius: radius.pill },
+  price: { fontVariant: ['tabular-nums'] },
   passenger: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   row: { flexDirection: 'row', gap: spacing.sm },

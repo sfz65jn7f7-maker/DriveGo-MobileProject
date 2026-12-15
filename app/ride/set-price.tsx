@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
 import { Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
@@ -77,7 +77,7 @@ export default function SetPriceScreen() {
         </AppText>
         {tooLow ? (
           <View style={[styles.warning, { backgroundColor: `${colors.warning}22` }]}>
-            <Ionicons name="alert-circle-outline" size={18} color={colors.warning} />
+            <Icon name="exclamationmark.circle" size={18} color={colors.warning} />
             <AppText variant="caption" style={styles.flex}>{t('ride.lowPriceWarning')}</AppText>
           </View>
         ) : null}
@@ -85,12 +85,12 @@ export default function SetPriceScreen() {
 
       <AppText variant="label" color="textSecondary" style={styles.label}>{t('settings.defaultPayment')}</AppText>
       <View style={styles.payments}>
-        <Chip icon="cash-outline" label={t('settings.paymentCash')} selected={payment === 'cash'} onPress={() => setPayment('cash')} />
-        <Chip icon="card-outline" label={t('settings.paymentCard')} selected={payment === 'card'} onPress={() => setPayment('card')} />
+        <Chip icon="banknote" label={t('settings.paymentCash')} selected={payment === 'cash'} onPress={() => setPayment('cash')} />
+        <Chip icon="creditcard" label={t('settings.paymentCard')} selected={payment === 'card'} onPress={() => setPayment('card')} />
       </View>
 
       <View style={styles.flex} />
-      <Button label={t('ride.findDriver')} icon="search" onPress={submit} loading={createRide.isPending} style={styles.submit} />
+      <Button label={t('ride.findDriver')} icon="magnifyingglass" onPress={submit} loading={createRide.isPending} style={styles.submit} />
     </Screen>
   );
 }

@@ -1,6 +1,5 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
@@ -16,7 +15,7 @@ type Props = {
   variant?: Variant;
   loading?: boolean;
   disabled?: boolean;
-  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  icon?: IconName;
   /** Icône SF Symbols — à privilégier */
   symbol?: IconName;
   fullWidth?: boolean;
@@ -64,8 +63,7 @@ export function Button({
         <ActivityIndicator color={colors[p.fg]} />
       ) : (
         <View style={styles.content}>
-          {symbol ? <Icon name={symbol} size={18} color={colors[p.fg]} weight="semibold" /> : null}
-          {icon ? <Ionicons name={icon} size={20} color={colors[p.fg]} /> : null}
+          {symbol ?? icon ? <Icon name={(symbol ?? icon)!} size={18} color={colors[p.fg]} weight="semibold" /> : null}
           <AppText
             variant="button"
             color={p.fg}

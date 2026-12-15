@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { AppModal } from '@/components/ui/AppModal';
 import { AppText } from '@/components/ui/AppText';
@@ -52,7 +52,7 @@ export function ReasonModal({ visible, title, reasons, warning, confirmLabel, on
     >
       {warning ? (
         <View style={[styles.warning, { backgroundColor: `${colors.warning}1F` }]}>
-          <Ionicons name="alert-circle-outline" size={18} color={colors.warning} />
+          <Icon name="exclamationmark.circle" size={18} color={colors.warning} />
           <AppText variant="caption" style={styles.flex}>{warning}</AppText>
         </View>
       ) : null}
@@ -67,10 +67,10 @@ export function ReasonModal({ visible, title, reasons, warning, confirmLabel, on
               accessibilityState={{ selected }}
               style={[
                 styles.item,
-                { borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? `${colors.primary}14` : 'transparent' },
+                { borderColor: selected ? colors.text : 'transparent', backgroundColor: colors.fill },
               ]}
             >
-              <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={20} color={selected ? colors.primary : colors.textSecondary} />
+              <Icon name={selected ? 'largecircle.fill.circle' : 'circle'} size={20} color={selected ? colors.text : colors.textSecondary} weight="semibold" />
               <AppText style={styles.flex}>{t(key)}</AppText>
             </Pressable>
           );

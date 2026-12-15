@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
@@ -53,7 +53,7 @@ export default function ChatScreen() {
                     styles.bubble,
                     mine
                       ? [styles.mine, { backgroundColor: colors.primary }]
-                      : [styles.theirs, { backgroundColor: colors.surface, borderColor: colors.border }],
+                      : [styles.theirs, { backgroundColor: colors.fill }],
                   ]}
                 >
                   <AppText color={mine ? 'onPrimary' : 'text'}>{item.text}</AppText>
@@ -98,7 +98,7 @@ export default function ChatScreen() {
             accessibilityLabel={t('chat.send')}
             style={[styles.send, { backgroundColor: text.trim() ? colors.primary : colors.border }]}
           >
-            <Ionicons name="send" size={18} color={colors.onPrimary} />
+            <Icon name="arrow.up" size={18} color={colors.onPrimary} weight="bold" />
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -110,9 +110,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   padded: { paddingHorizontal: layout.screenPadding },
   list: { gap: spacing.sm, paddingVertical: spacing.md },
-  bubble: { maxWidth: '80%', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.lg },
+  bubble: { maxWidth: '80%', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.lg, borderCurve: 'continuous' },
   mine: { alignSelf: 'flex-end', borderBottomEndRadius: 4 },
-  theirs: { alignSelf: 'flex-start', borderBottomStartRadius: 4, borderWidth: StyleSheet.hairlineWidth },
+  theirs: { alignSelf: 'flex-start', borderBottomStartRadius: 4 },
   time: { marginTop: 2, opacity: 0.8, alignSelf: 'flex-end' },
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingBottom: spacing.sm },
   quickChip: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, borderWidth: 1 },
