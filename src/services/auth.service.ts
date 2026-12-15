@@ -81,7 +81,8 @@ export const authService = {
   async login(phone: string, password: string): Promise<AuthSession> {
     if (!config.useMocks) {
       const { error } = await supabase.auth.signInWithPassword({ phone: toE164(phone), password });
-      if (error) throw new AuthError('invalidCredentials');
+      // 400 = identifiants refusés ; sinon (serveur injoignable, réseau…) : message d'erreur générique
+      if (error) throw new AuthError(error.status === 400 ? 'invalidCredentials' : 'generic');
       return currentSession();
     }
     await delay();

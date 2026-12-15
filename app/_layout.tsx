@@ -18,6 +18,7 @@ import { InAppAlert } from '@/components/common/InAppAlert';
 import { useNotificationSetup } from '@/features/notifications/useNotificationSetup';
 import { useLocationTracker } from '@/features/location/useLocationTracker';
 import { useActiveRideWatcher } from '@/features/ride/useActiveRideWatcher';
+import { useRideRealtime } from '@/features/ride/useRideRealtime';
 import { queryClient } from '@/services/queryClient';
 
 void SplashScreen.preventAutoHideAsync();
@@ -68,6 +69,8 @@ function RootNavigator() {
   useLocationTracker();
   // Alertes de la course active, même quand son écran est fermé
   useActiveRideWatcher();
+  // Offres et statut de la course active reçus en temps réel
+  useRideRealtime();
   // Écran de démarrage animé : affiché au lancement, retiré après son fondu de sortie
   const [splashDone, setSplashDone] = useState(false);
   const finishSplash = useCallback(() => setSplashDone(true), []);

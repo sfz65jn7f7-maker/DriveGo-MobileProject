@@ -42,8 +42,8 @@ export const useRideOffers = (rideId: string) =>
     queryKey: ['rides', rideId, 'offers'],
     queryFn: () => rideService.getOffers(rideId),
     enabled: !!rideId,
-    // Les chauffeurs répondent au fil de l'eau : relecture régulière tant que l'écran est ouvert.
-    refetchInterval: config.useMocks ? false : 3000,
+    // Les offres arrivent en temps réel (useRideRealtime) ; relecture lente en secours si la connexion tombe.
+    refetchInterval: config.useMocks ? false : 15_000,
   });
 
 export const useCreateRide = () =>

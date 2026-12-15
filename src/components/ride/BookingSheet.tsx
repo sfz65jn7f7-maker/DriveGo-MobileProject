@@ -190,10 +190,11 @@ export const BookingSheet = forwardRef<BookingSheetHandle, Props>(function Booki
     showConfirm();
   };
 
-  // Le panneau glissé tout en bas pendant la recherche = fermeture
+  // Le panneau glissé tout en bas pendant la recherche = fermeture.
+  // À l'étape du prix, on peut le descendre pour voir le trajet sur la carte sans rien perdre (✕ pour annuler).
   const handleChange = (index: number) => {
     onIndexChange?.(index);
-    if (index === INDEX.collapsed && mode !== 'idle') {
+    if (index === INDEX.collapsed && mode === 'search') {
       Keyboard.dismiss();
       setQuery('');
       setMode('idle');
@@ -383,29 +384,28 @@ function SearchContent({ pickupRef, destinationRef, ...props }: SearchProps) {
     </View>
   );
 
-  if (loading || error) {
-    return (
-      <BottomSheetView style={styles.searchBody}>
-        {header}
-        {loading ? <ListSkeleton count={4} /> : <ErrorView message={t('ride.searchError')} onRetry={props.onRetry} />}
-      </BottomSheetView>
-    );
-  }
-
+  // Toujours la même liste (chargement et erreur affichés à l'intérieur) : le champ de saisie de l'en-tête
+  // n'est jamais recréé, donc le clavier reste ouvert pendant que les résultats arrivent.
   return (
     <BottomSheetFlatList
-      data={results}
+      data={loading || error ? [] : results}
       keyExtractor={(p: Place) => p.id}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={styles.searchBody}
       ListHeaderComponent={header}
       ListEmptyComponent={
-        <View style={styles.hint}>
-          <Icon name={typing ? 'mappin.slash' : 'magnifyingglass'} size={28} color={colors.textSecondary} />
-          <AppText color="textSecondary" style={styles.center}>
-            {typing ? t('ride.noPlacesHint') : t('ride.searchHint')}
-          </AppText>
-        </View>
+        loading ? (
+          <ListSkeleton count={4} />
+        ) : error ? (
+          <ErrorView message={t('ride.searchError')} onRetry={props.onRetry} />
+        ) : (
+          <View style={styles.hint}>
+            <Icon name={typing ? 'mappin.slash' : 'magnifyingglass'} size={28} color={colors.textSecondary} />
+            <AppText color="textSecondary" style={styles.center}>
+              {typing ? t('ride.noPlacesHint') : t('ride.searchHint')}
+            </AppText>
+          </View>
+        )
       }
       ItemSeparatorComponent={() => <View style={[styles.separator, { backgroundColor: colors.border }]} />}
       renderItem={({ item }: { item: Place }) => {
