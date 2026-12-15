@@ -41,7 +41,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         secureStorage.get(USER_KEY),
       ]);
       // Mode Supabase : l'utilisateur mémorisé n'est valable que si la session Supabase l'est aussi.
-      if (token && raw && (await authService.hasSession())) {
+      // Serveur injoignable (IP changée, hors réseau) : on n'attend pas plus de 5 s, sinon le splash reste bloqué
+      const sessionTimeout = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 5000));
+      if (token && raw && (await Promise.race([authService.hasSession(), sessionTimeout]))) {
         const user = JSON.parse(raw) as User;
         set({ user, token, activeRole: user.role });
       }
