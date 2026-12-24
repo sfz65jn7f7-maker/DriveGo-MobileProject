@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { setupNotifications } from './alerts';
@@ -13,12 +12,11 @@ export function useNotificationSetup(ready: boolean) {
   const router = useRouter();
 
   useEffect(() => {
-    if (Platform.OS === 'web') return;
     void setupNotifications();
   }, []);
 
   useEffect(() => {
-    if (Platform.OS === 'web' || !ready) return;
+    if (!ready) return;
     const open = (response: Notifications.NotificationResponse | null) => {
       const url = response?.notification.request.content.data?.url;
       if (typeof url !== 'string') return;

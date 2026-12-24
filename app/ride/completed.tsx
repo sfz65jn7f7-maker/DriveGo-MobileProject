@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { Icon } from '@/components/ui/Icon';
 import { Input } from '@/components/ui/Input';
 import { RatingStars } from '@/components/ui/RatingStars';
 import { Screen } from '@/components/common/Screen';
@@ -14,7 +13,7 @@ import { RouteSummary } from '@/components/ride/RouteSummary';
 import { useRateRide, useRide } from '@/features/ride';
 import { useRideStore } from '@/store/ride.store';
 import { ROUTES } from '@/constants/routes';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 import { formatDistance, formatDuration, formatPrice } from '@/utils/format';
 
 const LABELS = ['', 'ride.rating1', 'ride.rating2', 'ride.rating3', 'ride.rating4', 'ride.rating5'];
@@ -50,30 +49,30 @@ export default function CompletedScreen() {
   return (
     <Screen scroll keyboard>
       <View style={styles.hero}>
-        <View style={[styles.check, { backgroundColor: `${colors.success}22` }]}>
-          <Ionicons name="checkmark" size={44} color={colors.success} />
+        <View style={[styles.check, { backgroundColor: colors.success }]}>
+          <Icon name="checkmark" size={30} color={colors.onBrand} weight="bold" />
         </View>
         <AppText variant="heading">{t('ride.arrived')}</AppText>
-        <AppText variant="title" color="primary">{formatPrice(ride?.price ?? offer?.price ?? 0)}</AppText>
-        <AppText color="textSecondary">{t('ride.payDriver')}</AppText>
+        <AppText variant="display">{formatPrice(ride?.price ?? offer?.price ?? 0)}</AppText>
+        <AppText variant="label" color="textSecondary">{t('ride.payDriver')}</AppText>
       </View>
 
       {ride ? (
-        <Card>
+        <View style={[styles.block, { backgroundColor: colors.surface }]}>
           <RouteSummary from={ride.pickup.title} to={ride.destination.title} compact />
           {ride.distanceKm ? (
             <AppText variant="caption" color="textSecondary" style={styles.meta}>
               {formatDistance(ride.distanceKm)} · {formatDuration(ride.durationMinutes ?? 0)}
             </AppText>
           ) : null}
-        </Card>
+        </View>
       ) : null}
 
       {offer ? (
         <View style={styles.rate}>
           <DriverCard driver={offer.driver} />
           <AppText variant="subheading" style={styles.center}>{t('ride.rateDriver', { name: offer.driver.name })}</AppText>
-          <RatingStars value={rating} onChange={setRating} />
+          <RatingStars value={rating} onChange={setRating} size={40} />
           <AppText color="textSecondary" style={styles.center}>{rating ? t(LABELS[rating]) : ' '}</AppText>
           {rating ? (
             <Input
@@ -82,7 +81,7 @@ export default function CompletedScreen() {
               onChangeText={setComment}
               multiline
               maxLength={300}
-              leftIcon="chatbox-ellipses-outline"
+              leftIcon="text.bubble"
             />
           ) : null}
         </View>
@@ -100,8 +99,9 @@ export default function CompletedScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
-  hero: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xl },
-  check: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+  hero: { alignItems: 'center', gap: spacing.xs, paddingTop: spacing.xxl, paddingBottom: spacing.xl },
+  check: { width: 64, height: 64, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.md },
+  block: { padding: spacing.lg, borderRadius: radius.xl, borderCurve: 'continuous' },
   meta: { marginTop: spacing.sm },
   rate: { gap: spacing.md, marginTop: spacing.xl },
   footer: { gap: spacing.xs, paddingVertical: spacing.lg },

@@ -1,4 +1,4 @@
-import { I18nManager, Platform, StyleSheet, View } from 'react-native';
+import { I18nManager, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
@@ -20,23 +20,21 @@ export function ScreenHeader({ title, showBack = true, showAvatar = false, right
   const { t } = useTranslation();
   const rtl = I18nManager.isRTL;
 
-  // Chevron sur iOS, flèche sur Android ; icône inversée en RTL.
-  const backIcon =
-    Platform.OS === 'ios'
-      ? rtl ? 'chevron-forward' : 'chevron-back'
-      : rtl ? 'arrow-forward' : 'arrow-back';
+  // Chevron iOS, inversé en arabe (RTL)
+  const backIcon = rtl ? 'chevron.forward' : 'chevron.backward';
 
   return (
     <View style={styles.row}>
       {showBack ? (
         <IconButton
-          icon={backIcon}
+          symbol={backIcon}
+          size={22}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           accessibilityLabel={t('common.back')}
           style={styles.back}
         />
       ) : null}
-      <AppText variant="heading" numberOfLines={1} style={styles.title}>
+      <AppText variant="screenTitle" numberOfLines={1} style={styles.title}>
         {title}
       </AppText>
       <View style={styles.right}>
@@ -55,6 +53,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   back: { marginStart: -spacing.sm },
-  title: { flex: 1, fontSize: 22 },
+  title: { flex: 1 },
   right: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });

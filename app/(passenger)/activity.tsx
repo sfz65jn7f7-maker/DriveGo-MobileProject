@@ -1,22 +1,21 @@
 import { useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
-import { Badge } from '@/components/ui/Badge';
-import { Card } from '@/components/ui/Card';
+import { Icon } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/Chip';
 import { ListSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorView } from '@/components/common/ErrorView';
 import { Screen } from '@/components/common/Screen';
 import { ScreenHeader } from '@/components/common/ScreenHeader';
-import { RouteSummary } from '@/components/ride/RouteSummary';
 import { useMyBookings } from '@/features/carpool';
 import { useRideHistory } from '@/features/ride';
 import { ROUTES } from '@/constants/routes';
 import { useUiStore } from '@/store/ui.store';
-import { spacing, useTheme } from '@/theme';
+import { radius, spacing, useTheme } from '@/theme';
 import { formatDateTime, formatPrice } from '@/utils/format';
 
 type Tab = 'rides' | 'carpool';
@@ -30,6 +29,7 @@ export default function ActivityScreen() {
   const bookings = useMyBookings();
   const query = tab === 'rides' ? rides : bookings;
 
+  const separator = () => <View style={[styles.divider, { backgroundColor: colors.border }]} />;
   const refresh = <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} tintColor={colors.primary} />;
 
   return (
@@ -56,7 +56,7 @@ export default function ActivityScreen() {
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <EmptyState
-              icon="car-outline"
+              icon="car"
               title={t('activity.noRides')}
               message={t('activity.noRidesHint')}
               actionLabel={t('activity.bookRide')}
@@ -66,18 +66,17 @@ export default function ActivityScreen() {
               }}
             />
           }
+          ItemSeparatorComponent={separator}
           renderItem={({ item }) => (
-            <Card onPress={() => router.push(ROUTES.ride.detail(item.id))} accessibilityLabel={`${item.pickup.title} → ${item.destination.title}`}>
-              <View style={styles.head}>
-                <AppText variant="caption" color="textSecondary">{formatDateTime(item.createdAt, i18n.language)}</AppText>
-                <Badge label={t(`rideStatus.${item.status}`)} tone={item.status === 'completed' ? 'success' : 'danger'} />
-              </View>
-              <RouteSummary from={item.pickup.title} to={item.destination.title} compact />
-              <View style={[styles.foot, { borderTopColor: colors.border }]}>
-                <AppText variant="caption" color="textSecondary">{item.driverName ?? '—'}</AppText>
-                <AppText variant="subheading">{formatPrice(item.price)}</AppText>
-              </View>
-            </Card>
+            <ActivityRow
+              icon="car.fill"
+              title={item.destination.title}
+              meta={`${formatDateTime(item.createdAt, i18n.language)}${item.driverName ? ` · ${item.driverName}` : ''}`}
+              price={formatPrice(item.price)}
+              problem={item.status !== 'completed' ? t(`rideStatus.${item.status}`) : undefined}
+              onPress={() => router.push(ROUTES.ride.detail(item.id))}
+              accessibilityLabel={`${item.pickup.title} → ${item.destination.title}`}
+            />
           )}
         />
       ) : (
@@ -88,26 +87,23 @@ export default function ActivityScreen() {
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <EmptyState
-              icon="people-outline"
+              icon="person.2"
               title={t('activity.noCarpool')}
               actionLabel={t('carpoolTab.search')}
               onAction={() => router.push(ROUTES.carpool.search)}
             />
           }
+          ItemSeparatorComponent={separator}
           renderItem={({ item }) => (
-            <Card onPress={() => router.push(ROUTES.carpool.detail(item.trip.id))}>
-              <View style={styles.head}>
-                <AppText variant="caption" color="textSecondary">{formatDateTime(item.trip.departureAt, i18n.language)}</AppText>
-                <Badge label={t(`carpool.booking.${item.status}`)} tone={item.status === 'confirmed' ? 'success' : 'danger'} />
-              </View>
-              <RouteSummary from={item.trip.from} to={item.trip.to} compact />
-              <View style={[styles.foot, { borderTopColor: colors.border }]}>
-                <AppText variant="caption" color="textSecondary">
-                  {item.trip.driver.name} · {t('carpool.seatsCount', { count: item.seats })}
-                </AppText>
-                <AppText variant="subheading">{formatPrice(item.trip.pricePerSeat * item.seats)}</AppText>
-              </View>
-            </Card>
+            <ActivityRow
+              icon="person.2.fill"
+              title={item.trip.to}
+              meta={`${formatDateTime(item.trip.departureAt, i18n.language)} · ${t('carpool.seatsCount', { count: item.seats })}`}
+              price={formatPrice(item.trip.pricePerSeat * item.seats)}
+              problem={item.status !== 'confirmed' ? t(`carpool.booking.${item.status}`) : undefined}
+              onPress={() => router.push(ROUTES.carpool.detail(item.trip.id))}
+              accessibilityLabel={`${item.trip.from} → ${item.trip.to}`}
+            />
           )}
         />
       )}
@@ -115,15 +111,45 @@ export default function ActivityScreen() {
   );
 }
 
+type RowProps = {
+  icon: IconName;
+  title: string;
+  meta: string;
+  price: string;
+  /** Statut affiché en rouge (annulée…) ; rien quand tout s'est bien passé */
+  problem?: string;
+  onPress: () => void;
+  accessibilityLabel: string;
+};
+
+/** Ligne d'historique plate (façon Uber) : vignette, destination, date, prix. */
+function ActivityRow({ icon, title, meta, price, problem, onPress, accessibilityLabel }: RowProps) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
+    >
+      <View style={[styles.thumb, { backgroundColor: colors.surface }]}>
+        <Icon name={icon} size={22} color={colors.text} weight="semibold" />
+      </View>
+      <View style={styles.flex}>
+        <AppText variant="subheading" numberOfLines={1}>{title}</AppText>
+        <AppText variant="caption" color="textSecondary" numberOfLines={1}>{meta}</AppText>
+        {problem ? <AppText variant="caption" color="danger">{problem}</AppText> : null}
+      </View>
+      <AppText variant="subheading" style={styles.price}>{price}</AppText>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  list: { gap: spacing.md, paddingVertical: spacing.md, flexGrow: 1 },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
-  foot: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: spacing.md,
-    paddingTop: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
+  flex: { flex: 1 },
+  list: { paddingVertical: spacing.md, flexGrow: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+  thumb: { width: 52, height: 52, borderRadius: radius.md, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center' },
+  price: { fontVariant: ['tabular-nums'] },
+  divider: { height: StyleSheet.hairlineWidth, marginStart: 52 + spacing.md },
 });

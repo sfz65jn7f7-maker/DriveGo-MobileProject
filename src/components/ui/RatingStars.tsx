@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
+import { Icon } from './Icon';
 import { useTheme, spacing } from '@/theme';
 
 type Props = { value: number; onChange?: (value: number) => void; size?: number };
@@ -10,11 +11,14 @@ export function RatingStars({ value, onChange, size = 36 }: Props) {
   return (
     <View style={styles.row} accessibilityRole={onChange ? 'adjustable' : 'text'} accessibilityValue={{ now: value, min: 0, max: 5 }}>
       {[1, 2, 3, 4, 5].map((n) => {
-        const icon = n <= value ? 'star' : 'star-outline';
-        const star = <Ionicons name={icon} size={size} color={n <= value ? colors.accent : colors.border} />;
+        const on = n <= value;
+        const star = <Icon name="star.fill" size={size} color={on ? colors.accent : colors.fill} />;
         if (!onChange) return <View key={n}>{star}</View>;
         return (
-          <Pressable key={n} onPress={() => onChange(n)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${n}/5`}>
+          <Pressable key={n} onPress={() => {
+              void Haptics.selectionAsync();
+              onChange(n);
+            }} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${n}/5`}>
             {star}
           </Pressable>
         );

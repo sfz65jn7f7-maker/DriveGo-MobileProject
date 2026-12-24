@@ -1,5 +1,6 @@
 export { AppText } from './AppText';
 export { Button } from './Button';
+export { PressableScale } from './PressableScale';
 export { IconButton } from './IconButton';
 export { Input } from './Input';
 export { Card } from './Card';

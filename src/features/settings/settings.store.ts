@@ -63,7 +63,7 @@ type SettingsState = {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
-      themeMode: 'system',
+      themeMode: 'dark', // identité de l'app : sombre par défaut
       // Premier lancement : langue du téléphone (fr, ar ou en), sinon français
       language: deviceLanguage(),
       currency: 'MAD',

@@ -71,7 +71,7 @@ export default function MyTripsScreen() {
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <EmptyState
-              icon="bookmark-outline"
+              icon="bookmark"
               title={t('carpool.noBookings')}
               actionLabel={t('carpoolTab.search')}
               onAction={() => router.push(ROUTES.carpool.search)}
@@ -98,7 +98,7 @@ export default function MyTripsScreen() {
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <EmptyState
-              icon="add-circle-outline"
+              icon="plus.circle"
               title={t('carpool.noPublished')}
               message={t('carpool.noPublishedHint')}
               actionLabel={t('carpoolTab.publish')}
@@ -124,7 +124,7 @@ export default function MyTripsScreen() {
                       <View style={styles.flex}>
                         <Button
                           label={t('common.edit')}
-                          icon="create-outline"
+                          icon="square.and.pencil"
                           variant="secondary"
                           onPress={() => router.push({ pathname: ROUTES.carpool.publish, params: { id: item.id } })}
                         />

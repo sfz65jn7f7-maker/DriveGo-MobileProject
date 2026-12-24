@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LayoutAnimation, Linking, Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Input } from '@/components/ui/Input';
@@ -38,10 +38,10 @@ export default function HelpScreen() {
   return (
     <Screen scroll keyboard>
       <ScreenHeader title={t('screens.help')} />
-      <Input leftIcon="search" placeholder={t('help.search')} value={query} onChangeText={setQuery} />
+      <Input leftIcon="magnifyingglass" placeholder={t('help.search')} value={query} onChangeText={setQuery} />
 
       <AppText variant="label" color="textSecondary" style={styles.section}>{t('help.faqTitle')}</AppText>
-      <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[styles.group, { backgroundColor: colors.surface }]}>
         {faq.length === 0 ? (
           <AppText color="textSecondary" style={styles.empty}>{t('help.noResult')}</AppText>
         ) : (
@@ -56,7 +56,7 @@ export default function HelpScreen() {
                   style={styles.question}
                 >
                   <AppText variant="subheading" style={styles.flex}>{t(`help.faq.${key}.q`)}</AppText>
-                  <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textSecondary} />
+                  <Icon name={expanded ? 'chevron.up' : 'chevron.down'} size={14} color={colors.textSecondary} weight="semibold" />
                 </Pressable>
                 {expanded ? <AppText color="textSecondary" style={styles.answer}>{t(`help.faq.${key}.a`)}</AppText> : null}
               </View>
@@ -66,9 +66,9 @@ export default function HelpScreen() {
       </View>
 
       <SettingsSection title={t('help.contact')}>
-        <SettingsRow icon="logo-whatsapp" label="WhatsApp" onPress={() => void Linking.openURL(`https://wa.me/${SUPPORT_WHATSAPP}`)} />
-        <SettingsRow icon="call-outline" label={t('help.call')} value={SUPPORT_PHONE} onPress={() => void Linking.openURL(`tel:${SUPPORT_PHONE}`)} />
-        <SettingsRow icon="mail-outline" label={t('help.email')} value={SUPPORT_EMAIL} onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} />
+        <SettingsRow icon="message" label="WhatsApp" onPress={() => void Linking.openURL(`https://wa.me/${SUPPORT_WHATSAPP}`)} />
+        <SettingsRow icon="phone" label={t('help.call')} value={SUPPORT_PHONE} onPress={() => void Linking.openURL(`tel:${SUPPORT_PHONE}`)} />
+        <SettingsRow icon="envelope" label={t('help.email')} value={SUPPORT_EMAIL} onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} />
       </SettingsSection>
       <AppText variant="caption" color="textSecondary" style={styles.hours}>{t('help.hours')}</AppText>
     </Screen>
@@ -77,8 +77,8 @@ export default function HelpScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  section: { marginBottom: spacing.sm, marginHorizontal: spacing.xs },
-  group: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  section: { marginTop: spacing.sm, marginBottom: spacing.sm, marginHorizontal: spacing.xs },
+  group: { borderRadius: radius.lg, borderCurve: 'continuous', overflow: 'hidden' },
   question: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, minHeight: 52 },
   answer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
   empty: { padding: spacing.lg },

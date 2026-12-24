@@ -9,6 +9,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { MinimizeButton } from '@/components/ride/MinimizeButton';
 import { ReasonModal } from '@/components/ride/ReasonModal';
 import { RideMap } from '@/components/ride/RideMap';
+import { RideProgress } from '@/components/ride/RideProgress';
 import { RideStatusSheet } from '@/components/ride/RideStatusSheet';
 import { RouteSummary } from '@/components/ride/RouteSummary';
 import { RIDE_MS, useRouteSimulation } from '@/features/ride';
@@ -16,7 +17,7 @@ import { useSettingsStore } from '@/features/settings/settings.store';
 import { rideService } from '@/services/ride.service';
 import { useRideStore } from '@/store/ride.store';
 import { ROUTES } from '@/constants/routes';
-import { layout, radius, spacing, useTheme } from '@/theme';
+import { layout, spacing } from '@/theme';
 import { ask, notify as showMessage } from '@/utils/dialog';
 import { estimateMinutes, roadDistanceKm } from '@/utils/geo';
 
@@ -36,7 +37,6 @@ const PROBLEMS = [
 export default function InProgressScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const rideId = useRideStore((s) => s.activeRideId);
   const pickup = useRideStore((s) => s.pickup);
@@ -102,13 +102,11 @@ export default function InProgressScreen() {
       <MinimizeButton fallback={ROUTES.passenger.home} />
 
       <View style={[styles.sosBox, { top: insets.top + spacing.md }]}>
-        <IconButton icon="shield-checkmark" variant="floating" color="danger" accessibilityLabel={t('ride.sosTitle')} onPress={sos} />
+        <IconButton symbol="sos" variant="floating" color="danger" size={22} accessibilityLabel={t('ride.sosTitle')} onPress={sos} />
       </View>
 
       <RideStatusSheet title={t('ride.onTheWay', { place: destination.title })} subtitle={t('ride.arrivalIn', { minutes: remaining })}>
-        <View style={[styles.progress, { backgroundColor: colors.border }]}>
-          <View style={[styles.bar, { backgroundColor: colors.primary, width: `${Math.round(progress * 100)}%` }]} />
-        </View>
+        <RideProgress progress={progress} />
         <RouteSummary from={pickup.title} to={destination.title} compact />
         {offer ? (
           <AppText variant="caption" color="textSecondary">
@@ -117,17 +115,16 @@ export default function InProgressScreen() {
         ) : null}
         <View style={styles.actions}>
           <View style={styles.flex}>
-            <Button label={t('ride.shareTrip')} icon="share-social-outline" variant="secondary" onPress={shareTrip} />
+            <Button label={t('ride.shareTrip')} symbol="square.and.arrow.up" variant="secondary" onPress={shareTrip} />
           </View>
           <IconButton
-            icon="chatbubble-ellipses-outline"
-            variant="floating"
-            color="primary"
+            symbol="message.fill"
+            variant="filled"
             accessibilityLabel={t('ride.message')}
             onPress={() => router.push(ROUTES.chat(rideId, offer?.driver.name))}
           />
         </View>
-        <Button label={t('ride.reportProblem')} icon="flag-outline" variant="ghost" onPress={() => setReportOpen(true)} />
+        <Button label={t('ride.reportProblem')} symbol="flag" variant="ghost" onPress={() => setReportOpen(true)} />
       </RideStatusSheet>
 
       <ReasonModal
@@ -146,7 +143,5 @@ export default function InProgressScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   sosBox: { position: 'absolute', end: layout.screenPadding },
-  progress: { height: 4, borderRadius: radius.pill, overflow: 'hidden' },
-  bar: { height: 4, borderRadius: radius.pill },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

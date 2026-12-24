@@ -43,7 +43,7 @@ export function AppModal({ visible, title, message, onClose, actions, children }
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
-  card: { width: '100%', maxWidth: 420, padding: spacing.xl, borderRadius: radius.xl },
+  card: { width: '100%', maxWidth: 420, padding: spacing.xl, borderRadius: radius.xl, borderCurve: 'continuous' },
   message: { marginTop: spacing.sm },
   actions: { marginTop: spacing.xl, gap: spacing.sm },
 });

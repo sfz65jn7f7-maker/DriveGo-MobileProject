@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { PressableScale } from './PressableScale';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { useTheme, radius, spacing, shadows } from '@/theme';
+import { useTheme, pressScale, radius, spacing, shadows } from '@/theme';
 
 type Props = {
   children: React.ReactNode;
@@ -17,8 +18,9 @@ export function Card({ children, onPress, elevated = false, selected = false, ac
     styles.card,
     {
       backgroundColor: elevated ? colors.surfaceElevated : colors.surface,
-      borderColor: selected ? colors.primary : colors.border,
-      borderWidth: selected ? 2 : StyleSheet.hairlineWidth,
+      // Carte pleine sans bordure ; contour uniquement quand elle est sélectionnée
+      borderColor: selected ? colors.text : 'transparent',
+      borderWidth: 1.5,
     },
     elevated && shadows.md,
     style,
@@ -26,17 +28,18 @@ export function Card({ children, onPress, elevated = false, selected = false, ac
 
   if (!onPress) return <View style={base}>{children}</View>;
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
+      scale={pressScale.card}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [base, { opacity: pressed ? 0.85 : 1 }]}
+      style={base}
     >
       {children}
-    </Pressable>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: spacing.lg, borderRadius: radius.lg },
+  card: { padding: spacing.lg, borderRadius: radius.lg, borderCurve: 'continuous' },
 });

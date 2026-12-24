@@ -22,19 +22,19 @@ export default function PrivacyScreen() {
 
       <SettingsSection title={t('privacy.sharing')}>
         <SettingsSwitch
-          icon="navigate-outline"
+          icon="arrow.triangle.turn.up.right.diamond"
           label={t('privacy.locationDuringRide')}
           value={privacy.shareLocationDuringRide}
           onValueChange={(v) => setPrivacy('shareLocationDuringRide', v)}
         />
         <SettingsSwitch
-          icon="image-outline"
+          icon="photo"
           label={t('privacy.profilePhoto')}
           value={privacy.showProfilePhoto}
           onValueChange={(v) => setPrivacy('showProfilePhoto', v)}
         />
         <SettingsSwitch
-          icon="analytics-outline"
+          icon="chart.bar"
           label={t('privacy.analytics')}
           value={privacy.analytics}
           onValueChange={(v) => setPrivacy('analytics', v)}
@@ -42,9 +42,9 @@ export default function PrivacyScreen() {
       </SettingsSection>
 
       <SettingsSection title={t('privacy.yourData')}>
-        <SettingsRow icon="download-outline" label={t('privacy.export')} onPress={() => notify(t('privacy.exportTitle'), t('privacy.exportMessage'))} />
-        <SettingsRow icon="document-lock-outline" label={t('privacy.policy')} onPress={() => notify(t('privacy.policy'), t('common.comingSoon'))} />
-        <SettingsRow icon="trash-outline" label={t('settings.deleteAccount')} destructive onPress={confirmDelete} />
+        <SettingsRow icon="arrow.down.circle" label={t('privacy.export')} onPress={() => notify(t('privacy.exportTitle'), t('privacy.exportMessage'))} />
+        <SettingsRow icon="lock.doc" label={t('privacy.policy')} onPress={() => notify(t('privacy.policy'), t('common.comingSoon'))} />
+        <SettingsRow icon="trash" label={t('settings.deleteAccount')} destructive onPress={confirmDelete} />
       </SettingsSection>
       <View style={{ height: spacing.xxl }} />
     </Screen>

@@ -1,5 +1,8 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
+import { Icon } from './Icon';
+import type { IconName } from './Icon';
+import { PressableScale } from './PressableScale';
 import { AppText } from './AppText';
 import { useTheme, radius, spacing } from '@/theme';
 
@@ -7,31 +10,37 @@ type ChipProps = {
   label: string;
   selected?: boolean;
   onPress: () => void;
-  icon?: React.ComponentProps<typeof Ionicons>['name'];
+  icon?: IconName;
+  /** Icône SF Symbols — à privilégier */
+  symbol?: IconName;
 };
 
 /** Pastille sélectionnable (filtres, choix de date, règles…). */
-export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
+export function Chip({ label, selected = false, onPress, icon, symbol }: ChipProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
+    <PressableScale
+      onPress={() => {
+        if (!selected) void Haptics.selectionAsync();
+        onPress();
+      }}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      style={({ pressed }) => [
+      style={[
         styles.chip,
         {
-          backgroundColor: selected ? colors.primary : colors.surface,
-          borderColor: selected ? colors.primary : colors.border,
-          opacity: pressed ? 0.8 : 1,
+          backgroundColor: selected ? colors.primary : colors.fill,
+          borderColor: selected ? colors.primary : colors.fill,
         },
       ]}
     >
-      {icon ? <Ionicons name={icon} size={16} color={selected ? colors.onPrimary : colors.textSecondary} /> : null}
+      {symbol ?? icon ? (
+        <Icon name={(symbol ?? icon)!} size={15} color={selected ? colors.onPrimary : colors.textSecondary} weight="semibold" />
+      ) : null}
       <AppText variant="label" color={selected ? 'onPrimary' : 'text'} maxFontSizeMultiplier={1.3}>
         {label}
       </AppText>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -68,18 +77,21 @@ export function Segmented<T extends string>({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.segmented, { backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityRole="tablist">
+    <View style={[styles.segmented, { backgroundColor: colors.fill }]} accessibilityRole="tablist">
       {options.map((o) => {
         const selected = o.value === value;
         return (
           <Pressable
             key={o.value}
-            onPress={() => onChange(o.value)}
+            onPress={() => {
+              if (!selected) void Haptics.selectionAsync();
+              onChange(o.value);
+            }}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            style={[styles.segment, selected && { backgroundColor: colors.surfaceElevated }]}
+            style={[styles.segment, selected && { backgroundColor: colors.primary }]}
           >
-            <AppText variant="label" color={selected ? 'primary' : 'textSecondary'} style={styles.segmentLabel}>
+            <AppText variant="label" color={selected ? 'onPrimary' : 'textSecondary'} style={styles.segmentLabel}>
               {o.label}
             </AppText>
           </Pressable>
@@ -95,19 +107,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    minHeight: 36,
-    paddingHorizontal: spacing.md,
+    minHeight: 40,
+    paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
     borderWidth: 1,
   },
   noGrow: { flexGrow: 0, flexShrink: 0 },
   row: { gap: spacing.sm, paddingVertical: spacing.xs, alignItems: 'center' },
-  segmented: {
-    flexDirection: 'row',
-    padding: 4,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  segment: { flex: 1, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md },
+  // Onglets en pilule : l'onglet actif est plein (blanc en sombre), comme les filtres de l'accueil
+  segmented: { flexDirection: 'row', padding: spacing.xs, borderRadius: radius.pill },
+  segment: { flex: 1, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
   segmentLabel: { fontWeight: '600' },
 });

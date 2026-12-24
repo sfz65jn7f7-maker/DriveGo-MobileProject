@@ -8,4 +8,5 @@ export const layout = {
   maxContentWidth: 480, // iPad / grands écrans : contenu centré
 } as const;
 
-export const radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;
+/** borderRadius : à associer à borderCurve: 'continuous' (sauf pill). */
+export const radius = { xs: 2, sm: 8, md: 12, lg: 16, xl: 24, pill: 999 } as const;

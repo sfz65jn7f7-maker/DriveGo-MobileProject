@@ -9,11 +9,13 @@ import { DriverCard } from '@/components/ride/DriverCard';
 import { MinimizeButton } from '@/components/ride/MinimizeButton';
 import { ReasonModal } from '@/components/ride/ReasonModal';
 import { RideMap } from '@/components/ride/RideMap';
+import { RideProgress } from '@/components/ride/RideProgress';
 import { RideStatusSheet } from '@/components/ride/RideStatusSheet';
 import { APPROACH_MS, useCancelRide, useRouteSimulation } from '@/features/ride';
+import { rideService } from '@/services/ride.service';
 import { useRideStore } from '@/store/ride.store';
 import { ROUTES } from '@/constants/routes';
-import { radius, spacing, useTheme } from '@/theme';
+import { spacing } from '@/theme';
 import { notify as showMessage } from '@/utils/dialog';
 import { formatPrice } from '@/utils/format';
 import { offset } from '@/utils/geo';
@@ -31,13 +33,12 @@ const CANCEL_REASONS = [
 ];
 
 /**
- * Suivi du chauffeur. Glisser ← (iPhone), retour Android ou flèche ↓ : la course est RÉDUITE,
+ * Suivi du chauffeur. Glisser ← ou flèche ↓ : la course est RÉDUITE,
  * pas annulée (reprise depuis la carte « Course en cours » de l'accueil). Les alertes continuent.
  */
 export default function TrackingScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { colors } = useTheme();
   const rideId = useRideStore((s) => s.activeRideId);
   const pickup = useRideStore((s) => s.pickup);
   const offer = useRideStore((s) => s.acceptedOffer);
@@ -55,6 +56,7 @@ export default function TrackingScreen() {
   const eta = Math.max(1, Math.ceil(offer.etaMinutes * (1 - progress)));
 
   const startRide = () => {
+    void rideService.setStatus(rideId, 'in_progress');
     setStage('in-progress');
     router.replace(ROUTES.ride.inProgress);
   };
@@ -76,33 +78,29 @@ export default function TrackingScreen() {
         title={done ? t('ride.driverArrived') : t('ride.driverComing', { minutes: eta })}
         subtitle={done ? t('ride.driverArrivedHint') : pickup.title}
       >
-        <View style={[styles.progress, { backgroundColor: colors.border }]}>
-          <View style={[styles.bar, { backgroundColor: colors.primary, width: `${Math.round(progress * 100)}%` }]} />
-        </View>
+        <RideProgress progress={done ? 1 : progress} />
 
         <DriverCard
           driver={offer.driver}
-          right={<AppText variant="heading" color="primary">{formatPrice(offer.price)}</AppText>}
+          right={<AppText variant="subheading" style={styles.tabular}>{formatPrice(offer.price)}</AppText>}
         />
 
         <View style={styles.actions}>
           <IconButton
-            icon="call-outline"
-            variant="floating"
-            color="primary"
+            symbol="phone.fill"
+            variant="filled"
             accessibilityLabel={t('ride.call')}
             onPress={() => void Linking.openURL('tel:0600000000')}
           />
           <IconButton
-            icon="chatbubble-ellipses-outline"
-            variant="floating"
-            color="primary"
+            symbol="message.fill"
+            variant="filled"
             accessibilityLabel={t('ride.message')}
             onPress={() => router.push(ROUTES.chat(rideId, offer.driver.name))}
           />
           <View style={styles.flex}>
             {done ? (
-              <Button label={t('ride.startRide')} icon="play" onPress={startRide} />
+              <Button label={t('ride.startRide')} onPress={startRide} />
             ) : (
               <Button label={t('ride.cancelRide')} variant="secondary" onPress={() => setCancelOpen(true)} loading={cancel.isPending} />
             )}
@@ -128,7 +126,6 @@ export default function TrackingScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  progress: { height: 4, borderRadius: radius.pill, overflow: 'hidden' },
-  bar: { height: 4, borderRadius: radius.pill },
+  tabular: { fontVariant: ['tabular-nums'] },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

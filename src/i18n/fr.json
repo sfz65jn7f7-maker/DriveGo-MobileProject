@@ -91,7 +91,9 @@
       "generic": "Opération impossible. Réessayez.",
       "passwordMismatch": "Les mots de passe ne correspondent pas",
       "required": "Champ obligatoire",
-      "samePassword": "Choisissez un mot de passe différent de l’actuel"
+      "samePassword": "Choisissez un mot de passe différent de l’actuel",
+      "phoneTaken": "Un compte existe déjà avec ce numéro",
+      "invalidCredentials": "Numéro ou mot de passe incorrect"
     }
   },
   "roles": {
@@ -113,6 +115,9 @@
   },
   "home": {
     "whereTo": "Où allez-vous ?",
+    "greetingMorning": "Bonjour, {{name}}",
+    "greetingAfternoon": "Bon après-midi, {{name}}",
+    "greetingEvening": "Bonsoir, {{name}}",
     "recenter": "Recentrer sur ma position",
     "permissionTitle": "Localisation désactivée",
     "permissionMessage": "Activez la localisation pour voir les chauffeurs autour de vous.",
@@ -275,6 +280,7 @@
     "findDriver": "Trouver un chauffeur",
     "searchingDrivers": "Recherche de chauffeurs…",
     "yourPrice": "Votre prix : {{price}}",
+    "yourPriceLabel": "Votre prix proposé",
     "offersCount": "{{count}} chauffeurs ont répondu",
     "offersCount_one": "1 chauffeur a répondu",
     "offersCount_zero": "Aucun chauffeur pour l’instant",

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
-import { Platform } from 'react-native';
 import type MapView from 'react-native-maps';
 import type { useLocation } from './useLocation';
 import type { Coords } from '@/types';
@@ -31,7 +30,7 @@ export function useRecenterMap(mapRef: RefObject<MapView | null>, position: Coor
       zoomTo(position);
       return;
     }
-    if (Platform.OS !== 'web') mapRef.current?.animateCamera({ center: position }, { duration: 600 });
+    mapRef.current?.animateCamera({ center: position }, { duration: 600 });
   }, [mapRef, position, following, zoomTo]);
 
   const recenter = useCallback(async () => {

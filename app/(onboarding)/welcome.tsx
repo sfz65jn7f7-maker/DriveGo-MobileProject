@@ -1,23 +1,24 @@
 import { useRef, useState } from 'react';
-import { FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import * as Haptics from 'expo-haptics';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/common/Screen';
-import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Logo } from '@/components/brand/Logo';
 import { ROUTES } from '@/constants/routes';
 import { layout, radius, spacing, useTheme } from '@/theme';
 
 const SLIDES = [
-  { key: 'slide1', icon: 'cash-outline' },
-  { key: 'slide2', icon: 'navigate-outline' },
-  { key: 'slide3', icon: 'people-outline' },
+  { key: 'slide1', icon: 'banknote.fill' },
+  { key: 'slide2', icon: 'location.fill' },
+  { key: 'slide3', icon: 'person.2.fill' },
 ] as const;
 
+/** Présentation : grands titres à gauche, une étape par page, barres d'avancement en bas (style « stories »). */
 export default function Welcome() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -29,19 +30,30 @@ export default function Welcome() {
   const pageWidth = Math.min(width, layout.maxContentWidth) - layout.screenPadding * 2;
   const isLast = index === SLIDES.length - 1;
 
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
-    setIndex(Math.round(e.nativeEvent.contentOffset.x / pageWidth));
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const next = Math.round(e.nativeEvent.contentOffset.x / pageWidth);
+    if (next !== index) void Haptics.selectionAsync();
+    setIndex(next);
+  };
 
+  const skip = () => router.push(ROUTES.onboarding.permissions);
   const goNext = () => {
-    if (isLast) router.push(ROUTES.onboarding.permissions);
+    if (isLast) skip();
     else listRef.current?.scrollToIndex({ index: index + 1 });
   };
 
   return (
     <Screen>
       <View style={styles.top}>
-        <Logo size={44} />
-        <ThemeToggle />
+        <View style={styles.brand}>
+          <Logo size={32} />
+          <AppText variant="subheading">{t('common.appName')}</AppText>
+        </View>
+        {!isLast ? (
+          <Pressable onPress={skip} hitSlop={12} accessibilityRole="button">
+            <AppText variant="label" color="textSecondary">{t('common.skip')}</AppText>
+          </Pressable>
+        ) : null}
       </View>
 
       <FlatList
@@ -55,33 +67,28 @@ export default function Welcome() {
         getItemLayout={(_, i) => ({ length: pageWidth, offset: pageWidth * i, index: i })}
         renderItem={({ item }) => (
           <View style={[styles.slide, { width: pageWidth }]}>
-            <View style={[styles.iconWrap, { backgroundColor: colors.surface }]}>
-              <Ionicons name={item.icon} size={72} color={colors.primary} />
+            <View style={[styles.tile, { backgroundColor: colors.fill }]}>
+              <Icon name={item.icon} size={44} color={colors.text} weight="semibold" />
+              <View style={[styles.live, { backgroundColor: colors.brand, borderColor: colors.background }]} />
             </View>
-            <AppText variant="title" style={styles.center}>
+            <AppText variant="title" style={styles.hero}>
               {t(`onboarding.${item.key}Title`)}
             </AppText>
-            <AppText color="textSecondary" style={styles.center}>
+            <AppText color="textSecondary" style={styles.desc}>
               {t(`onboarding.${item.key}Desc`)}
             </AppText>
           </View>
         )}
       />
 
-      <View style={styles.dots}>
+      <View style={styles.progress} accessibilityLabel={`${index + 1} / ${SLIDES.length}`}>
         {SLIDES.map((s, i) => (
-          <View
-            key={s.key}
-            style={[styles.dot, { backgroundColor: i === index ? colors.primary : colors.border, width: i === index ? 24 : 8 }]}
-          />
+          <View key={s.key} style={[styles.bar, { backgroundColor: i <= index ? colors.text : colors.fill }]} />
         ))}
       </View>
 
       <View style={styles.footer}>
         <Button label={isLast ? t('common.start') : t('common.next')} onPress={goNext} />
-        {!isLast ? (
-          <Button label={t('common.skip')} variant="ghost" onPress={() => router.push(ROUTES.onboarding.permissions)} />
-        ) : null}
       </View>
     </Screen>
   );
@@ -89,10 +96,22 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: layout.headerHeight },
-  slide: { alignItems: 'center', justifyContent: 'center', gap: spacing.lg, paddingHorizontal: spacing.md },
-  iconWrap: { width: 160, height: 160, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  center: { textAlign: 'center' },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, marginVertical: spacing.lg },
-  dot: { height: 8, borderRadius: 4 },
-  footer: { gap: spacing.sm, paddingBottom: spacing.lg },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  slide: { justifyContent: 'flex-end', paddingBottom: spacing.xxl },
+  tile: {
+    width: 96,
+    height: 96,
+    borderRadius: radius.xl,
+    borderCurve: 'continuous',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xxl,
+  },
+  // Petite pastille bleue « en direct » : le seul bleu de l'écran
+  live: { position: 'absolute', top: 14, end: 14, width: 14, height: 14, borderRadius: 7, borderWidth: 3 },
+  hero: { fontSize: 44, lineHeight: 48, letterSpacing: -1.4 },
+  desc: { marginTop: spacing.md, maxWidth: 320 },
+  progress: { flexDirection: 'row', gap: spacing.xs, marginBottom: spacing.xl },
+  bar: { flex: 1, height: 3, borderRadius: radius.pill },
+  footer: { paddingBottom: spacing.lg },
 });

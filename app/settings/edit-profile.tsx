@@ -25,8 +25,8 @@ export default function EditProfile() {
   return (
     <Screen scroll keyboard>
       <ScreenHeader title={t('screens.editProfile')} />
-      <Input label={t('profile.name')} value={name} onChangeText={setName} leftIcon="person-outline" autoCapitalize="words" />
-      <Input label={t('profile.email')} value={email} onChangeText={setEmail} leftIcon="mail-outline" keyboardType="email-address" autoCapitalize="none" />
+      <Input label={t('profile.name')} value={name} onChangeText={setName} leftIcon="person" autoCapitalize="words" />
+      <Input label={t('profile.email')} value={email} onChangeText={setEmail} leftIcon="envelope" keyboardType="email-address" autoCapitalize="none" />
       <Button label={t('common.save')} onPress={save} disabled={name.trim().length < 2} />
     </Screen>
   );

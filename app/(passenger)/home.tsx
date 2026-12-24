@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type MapView from 'react-native-maps';
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { GlassSurface } from '@/components/ui/GlassSurface';
+import { Icon } from '@/components/ui/Icon';
+import { PressableScale } from '@/components/ui/PressableScale';
 import { IconButton } from '@/components/ui/IconButton';
 import { HeaderAvatar } from '@/components/common/HeaderAvatar';
 import { NotificationBell } from '@/components/common/NotificationBell';
@@ -21,7 +23,7 @@ import { useRecenterMap } from '@/features/location/useRecenterMap';
 import { activeRideRoute } from '@/features/ride';
 import { useRideStore } from '@/store/ride.store';
 import { useUiStore } from '@/store/ui.store';
-import { layout, radius, shadows, spacing, useTheme } from '@/theme';
+import { layout, pressScale, radius, spacing, useTheme } from '@/theme';
 import { regionFor } from '@/utils/geo';
 
 /**
@@ -78,8 +80,15 @@ export default function PassengerHome() {
   const idleHeader = (
     <>
       {activeRideId ? (
-        <Card onPress={() => router.push(activeRideRoute(stage, stageStartedAt))} style={styles.resume}>
-          <Ionicons name="car-sport" size={24} color={colors.primary} />
+        <PressableScale
+          onPress={() => router.push(activeRideRoute(stage, stageStartedAt))}
+          scale={pressScale.card}
+          accessibilityRole="button"
+          style={[styles.resume, { backgroundColor: colors.fill }]}
+        >
+          <View style={[styles.live, { backgroundColor: colors.brand }]}>
+            <Icon name="car.fill" size={16} color={colors.onBrand} weight="semibold" />
+          </View>
           <View style={styles.flex}>
             <AppText variant="subheading">{t(stage === 'completed' ? 'home.rideFinished' : 'home.activeRide')}</AppText>
             <AppText variant="caption" color="textSecondary">
@@ -92,8 +101,8 @@ export default function PassengerHome() {
               )}
             </AppText>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
-        </Card>
+          <Icon name="chevron.forward" size={14} color={colors.textSecondary} weight="semibold" />
+        </PressableScale>
       ) : null}
       {locationOff ? (
         <Card style={styles.permission}>
@@ -118,9 +127,9 @@ export default function PassengerHome() {
 
       {/* Avatar flottant en haut à gauche, cloche à droite (même position partout dans l'appli) */}
       <View style={[styles.top, { top: insets.top + spacing.md }]}>
-        <View style={[styles.avatarRing, { backgroundColor: colors.surface }, shadows.sm]}>
+        <GlassSurface style={styles.avatarRing}>
           <HeaderAvatar size={40} />
-        </View>
+        </GlassSurface>
         <NotificationBell />
       </View>
 
@@ -128,7 +137,7 @@ export default function PassengerHome() {
       {sheetIndex === 0 ? (
         <View style={[styles.recenter, { bottom: collapsedHeight + spacing.md }]}>
           <IconButton
-            icon={following ? 'navigate' : 'locate-outline'}
+            symbol={following ? 'location.fill' : 'location'}
             variant="floating"
             accessibilityLabel={t('home.recenter')}
             onPress={recenter}
@@ -157,8 +166,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  avatarRing: { borderRadius: radius.pill, padding: 2 },
+  avatarRing: { borderRadius: radius.pill, padding: 4 },
   recenter: { position: 'absolute', end: layout.screenPadding },
   permission: { gap: spacing.sm },
-  resume: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  resume: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+  },
+  live: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

@@ -5,10 +5,7 @@ import { useTheme, layout, radius, spacing, shadows } from '@/theme';
 
 type Props = { title: string; subtitle?: string; children?: React.ReactNode };
 
-/**
- * Panneau d'état de course affiché en bas de la carte.
- * Évolution possible : @gorhom/bottom-sheet avec snap points (25 % / 50 % / 90 %).
- */
+/** Panneau d'état de course en bas de la carte : le titre (ex. « Arrive dans 4 min ») est le héros. */
 export function RideStatusSheet({ title, subtitle, children }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -16,13 +13,15 @@ export function RideStatusSheet({ title, subtitle, children }: Props) {
     <View
       style={[
         styles.sheet,
-        { backgroundColor: colors.surfaceElevated, paddingBottom: insets.bottom + spacing.lg },
-        shadows.lg,
+        { backgroundColor: colors.background, paddingBottom: insets.bottom + spacing.md },
+        shadows.sheet,
       ]}
     >
-      <View style={[styles.handle, { backgroundColor: colors.border }]} />
-      <AppText variant="subheading">{title}</AppText>
-      {subtitle ? <AppText color="textSecondary">{subtitle}</AppText> : null}
+      <View style={[styles.handle, { backgroundColor: colors.textSecondary }]} />
+      <View style={styles.titles}>
+        <AppText variant="heading">{title}</AppText>
+        {subtitle ? <AppText variant="label" color="textSecondary" numberOfLines={1}>{subtitle}</AppText> : null}
+      </View>
       {children}
     </View>
   );
@@ -36,9 +35,11 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing.sm,
-    gap: spacing.md,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    gap: spacing.lg,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderCurve: 'continuous',
   },
-  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: spacing.xs },
+  handle: { alignSelf: 'center', width: 36, height: 5, borderRadius: radius.pill, opacity: 0.4 },
+  titles: { gap: 2 },
 });
