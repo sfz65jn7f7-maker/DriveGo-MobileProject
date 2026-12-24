@@ -12,3 +12,6 @@ android/
 
 # Fichiers livrés par Claude (pas du code)
 Claude outputs/
+
+# Réglages locaux de Claude Code
+.claude/
